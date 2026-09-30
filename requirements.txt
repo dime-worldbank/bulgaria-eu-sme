@@ -1,0 +1,2 @@
+# Use the certificates trusted by the computer running the pipeline.
+truststore==0.10.4
