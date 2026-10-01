@@ -1,0 +1,111 @@
+"""Build and publish one English database using the independent pipelines."""
+
+import argparse
+import hashlib
+import logging
+import os
+import sqlite3
+import subprocess
+import sys
+import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+
+
+def fingerprint(path):
+    if not path.exists():
+        return None
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='Update the shared database and translate it into English. Registry data remains synthetic.')
+    parser.add_argument('--skip-umis', action='store_true',
+                        help='Use the UMIS data already in combined.sqlite and update the registries and translation')
+    args = parser.parse_args(argv)
+    data = ROOT/'data'
+    output = data/'combined.sqlite'
+    if args.skip_umis and not output.exists():
+        print('Run the full pipeline once before using --skip-umis.', flush=True)
+        return 1
+    run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex[:8]
+    staging = data/'runs'/('update-'+run_id)
+    staging.mkdir(parents=True)
+    candidate = staging/'combined.sqlite'
+    steps = [
+        ('Update shared database', 'shared_database', '--database', str(candidate)),
+        ('Refresh commercial profiles', 'commercial_registry', '--umis-db', str(candidate), '--database', str(candidate), '--mode', 'synthetic'),
+        ('Update employment history', 'employment_registry', '--umis-db', str(candidate), '--database', str(candidate), '--mode', 'synthetic'),
+        ('Translate database into English', 'translation', '--database', str(candidate)),
+    ]
+    if not args.skip_umis:
+        steps[0] = (*steps[0], '--umis-db', str(staging/'regions.sqlite'))
+        steps.insert(0, ('Download UMIS', 'eumis', '--require-priorities', '--output', str(staging)))
+
+    logger = logging.getLogger('run_pipeline')
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    handler = logging.FileHandler(data/'update.log', encoding='utf-8')
+    formatter = logging.Formatter('%(asctime)sZ %(levelname)s %(message)s')
+    formatter.converter = time.gmtime
+    handler.setFormatter(formatter)
+    logger.addHandler(handler)
+    try:
+        logger.info('START run=%s skip_umis=%s; registry mode=synthetic', run_id, args.skip_umis)
+        original_hash = fingerprint(output)
+        if output.exists():
+            # Start with the saved history, while leaving the published file available.
+            source = sqlite3.connect(output.resolve().as_uri()+'?mode=ro', uri=True)
+            target = sqlite3.connect(candidate)
+            try:
+                source.backup(target)
+            finally:
+                source.close()
+                target.close()
+        for number, (label, module, *options) in enumerate(steps, 1):
+            print(f'\n[{number}/{len(steps)}] {label}', flush=True)
+            logger.info('START step=%s', module)
+            result = subprocess.run([sys.executable, '-m', module, *options], cwd=ROOT)
+            if result.returncode:
+                logger.error('FAILED step=%s exit_code=%s; previous shared file preserved', module, result.returncode)
+                print(f'\nStopped: {label} failed. The previous shared database is unchanged.', flush=True)
+                return result.returncode if result.returncode > 0 else 1
+            logger.info('SUCCESS step=%s', module)
+        # Do not overwrite edits made to the published file while this run was working.
+        if fingerprint(output) != original_hash:
+            raise ValueError('The shared database changed during this run. Run again after other writers finish.')
+        check = sqlite3.connect(candidate.resolve().as_uri()+'?mode=ro', uri=True)
+        try:
+            if check.execute('PRAGMA integrity_check').fetchone()[0] != 'ok' or check.execute('PRAGMA foreign_key_check').fetchone():
+                raise ValueError('The completed database did not pass validation.')
+        finally:
+            check.close()
+        os.replace(candidate, output)
+        logger.info('SUCCESS published English database=%s', output)
+        print(f'\nReady: {output}', flush=True)
+        return 0
+    except KeyboardInterrupt:
+        logger.warning('INTERRUPTED; previous shared file preserved')
+        print('\nStopped by user.', flush=True)
+        return 130
+    except (OSError, sqlite3.Error, ValueError) as exc:
+        logger.error('FAILED %s; previous shared file preserved', type(exc).__name__)
+        print(f'Pipeline failed: {exc}', flush=True)
+        return 1
+    finally:
+        # Keep logs and raw responses, but remove intermediate database files.
+        for name in ('regions.sqlite', 'combined.sqlite'):
+            try:
+                (staging/name).unlink(missing_ok=True)
+            except OSError:
+                logger.warning('Could not remove temporary database: %s', staging/name)
+        logger.removeHandler(handler)
+        handler.close()
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

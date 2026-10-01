@@ -1,223 +1,406 @@
-# bulgaria-eu-sme
-Repository for the Bulgaria data case study of the DG REGIO partnership
+# Bulgaria EU funds database
 
-The `eumis` pipeline extracts **Development of Regions Programme 2021–2027**
-(programme `8010862`) and builds a SQLite snapshot with three tables.
-It uses Python's standard library plus `truststore` for the computer's trusted
-HTTPS certificates. No database server is needed.
+This project brings together information about organisations involved in the
+**Development of Regions Programme 2021–2027** in Bulgaria (programme `8010862`).
+It is part of the Bulgaria data case study for the DG REGIO partnership.
 
-## Run
+The output is one file: **`data/combined.sqlite`**. It contains the projects,
+organisations, contracts, company profiles and monthly employment figures.
+Readable text is translated into English.
 
-Use Python 3.11 or newer, with SQLite 3.37 or newer. From the repository folder,
-create a local Python environment and install the pinned dependency once.
+**The UMIS data is real. The registry connections are still being developed.**
+Company profiles reuse names and locations from UMIS and fill missing fields with
+synthetic values. Employment figures are entirely synthetic. RegiX access has not
+yet been configured.
 
-macOS or Linux:
+The three pipelines have separate folders and share the same database:
+
+| Pipeline | Folder | What it adds | Current source |
+| --- | --- | --- | --- |
+| UMIS | `eumis/` | Projects, organisations, contracts and priority axes. | Live public data. |
+| Commercial Registry | `commercial_registry/` | A company profile for each organisation. | Known UMIS details, with synthetic values for missing company information. |
+| Employment Registry | `employment_registry/` | Monthly employee and contract counts for each organisation. | Synthetic records, summarised before saving. |
+
+Jump to the [Commercial Registry](#commercial-registry) or
+[Employment Registry](#employment-registry) sections for their fields and update rules.
+
+## Run the pipeline
+
+Once the setup below is complete, run this from the repository folder:
+
+```sh
+python3 run_pipeline.py
+```
+
+The command downloads the latest UMIS data, updates the company profiles and
+employment history, then translates the text into English. Open
+`data/combined.sqlite` when it finishes.
+
+To keep the UMIS data already in the database and update the other parts:
+
+```sh
+python3 run_pipeline.py --skip-umis
+```
+
+This option needs a database from a previous full run.
+
+## First-time setup
+
+Use Python 3.11 or newer, with SQLite 3.37 or newer. Open a terminal in the
+repository folder and follow the instructions for your computer.
+
+### macOS or Linux
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m eumis --require-priorities
+python run_pipeline.py
 ```
 
-Windows (PowerShell; no activation or execution-policy change needed):
+For later runs, you can use the project's Python directly, without activating
+the environment again:
+
+```sh
+.venv/bin/python run_pipeline.py
+```
+
+### Windows — PowerShell
 
 ```powershell
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m eumis --require-priorities
+.\.venv\Scripts\python.exe run_pipeline.py
 ```
 
-For later runs on macOS or Linux, use the project's Python directly:
+For later runs, only the last command is needed. There is no need to change the
+PowerShell execution policy.
 
-```sh
-.venv/bin/python -m eumis --require-priorities
-```
+The first translation downloads a language model of about 73 MB. Later
+translations use the saved model. Each computer needs its own setup; share the
+repository and `requirements.txt`, rather than copying the `.venv` folder.
 
-Use the Windows run command above on Windows. Each computer uses its own
-trusted certificates; no certificate file from the author's computer is needed.
-Share the source files and `requirements.txt`, not the `.venv` folder.
+## What happens during a run?
 
-The database is saved to `data/regions.sqlite`. Each run also produces
-`data/runs/<run-id>/pipeline.log`, `manifest.json`, `priority-map.json`, and
-compressed original responses in `raw/`. Generated data is excluded from Git.
-Use `--output /path/to/folder` to choose another destination.
+1. **UMIS downloads the programme data** and finds the priority axes for each project.
+2. **The shared database is updated**, keeping the existing employment history.
+3. **Commercial profiles are refreshed**, using available UMIS details first.
+4. **Missing employment months are added**, starting from January 2023.
+5. **Readable text is translated into English**, and the finished database is checked.
 
-The pipeline builds and checks a separate database before replacing the current
-one. A failed download, incomplete response, broken reference, or failed check
-leaves the previous database available. Repeated runs replace the snapshot;
-they do not append duplicate rows. A file lock prevents concurrent writers.
+All of this happens in a temporary copy. The main `combined.sqlite` is replaced
+only when every step succeeds. If a step fails, the previous database remains
+available and the reason is recorded in the logs.
 
-## What is stored
+Temporary database files are removed afterward. You do not need a separate
+`regions.sqlite` for the normal workflow. Extraction logs and source downloads
+are kept so a run can be checked later.
 
-| Table | One row represents | Main relationships |
-| --- | --- | --- |
-| `projects` | A project in the programme | `beneficiary_entity_id` points to `entities` |
-| `entities` | An organisation identified by the API's `entityId` | Referenced by projects and contract records |
-| `contract_records` | A record in the API's contracts array | `project_id` and `entity_id` point to the other tables |
+Run one update at a time. If another process changes the main database during a
+run, the runner stops rather than overwriting those changes.
+
+## The five tables
+
+| Table | What it contains |
+| --- | --- |
+| `entities` | Organisations identified in UMIS, including those seen in earlier extracts. |
+| `projects` | Programme projects, their beneficiaries, funding and priority axes. |
+| `contract_records` | The contract records reported by UMIS. |
+| `commercial_profiles` | One current profile per organisation, including its name, address, legal form, activity and capital. |
+| `employment_snapshots` | One employment summary per organisation and completed month. |
+
+`entity_id` connects each organisation to its commercial profile and employment
+history. Both links are enforced by the database. The project and contract tables
+also have their own relationships:
 
 ```mermaid
 erDiagram
-    entities ||--o{ projects : beneficiary
-    projects ||--o{ contract_records : contains
+    entities o|--o{ projects : beneficiary
+    projects o|--o{ contract_records : project
     entities o|--o{ contract_records : participant
+    entities ||--o| commercial_profiles : profile
+    entities ||--o{ employment_snapshots : monthly_history
 ```
 
-Partners, locations, payments and subcontractors remain JSON arrays in their
-own columns. This keeps the database at three tables without discarding repeated
-values. Relationships inside these arrays are checked during loading, although
-SQLite cannot enforce them as ordinary foreign keys. Unexpected source fields
-remain in the archived raw responses rather than additional database columns.
-The original response preserves the exact source, including field omission and
-formatting. Response-level metadata goes in the manifest.
+A refresh replaces the current projects and contracts. It updates known entities
+and adds new ones, while retaining older entities so their historical records
+stay connected. An entity remaining in the database does not, by itself, mean
+it is still involved in a current project.
 
-Identifiers and postal codes are text, preserving leading zeros. Dates retain
-their source ISO format and time zones. Money is stored as decimal text to avoid
-binary floating-point rounding. Use Python `Decimal` for exact calculations;
-SQLite `SUM()` or `CAST(... AS REAL)` does not provide exact decimal arithmetic.
-Amounts are retained in the source units without currency conversion.
+Some repeating details, such as partners, payments and project locations, are
+stored as JSON lists within a column. This keeps the structure compact. Example
+queries are in [registry_queries.sql](registry_queries.sql).
 
-`contract_id` is deliberately not unique. The API contains repeated identifiers,
-so `record_id` identifies each source row within a snapshot. It is not a stable
-identifier across refreshes. The project link is taken from the part of the
-contract ID before its first opening parenthesis and checked against the project
-table. A changed identifier format stops the run instead of inventing a link.
-Do not assume repeated contract records represent separate expenditure when
-calculating financial totals.
+### Priority axes
 
-Entity roles can be derived from project beneficiaries and the partners arrays.
-An entity can appear in both roles; no role flags are stored in `entities`.
+UMIS does not provide the priority axis directly in its Open Data response. The
+pipeline downloads the official project lists for each axis and matches them by
+project ID. The result is stored in `projects.priority_axes`.
 
-## Priority axes
+A project can belong to more than one axis, so this column contains a list.
+The main command requires every project to have a match before publishing the
+new database.
 
-The API does not supply a priority-axis field. The pipeline reads the official
-[priority page](https://2020.eufunds.bg/en/8010862/0/PriorityLines), downloads each
-axis's complete project export, and matches its project IDs to the API response.
-It validates the programme, axis label, and exported count against the search
-page. It does not infer the axis from a digit in the project ID.
+## Commercial Registry
 
-`projects.priority_axes` is the single enrichment column. It contains a JSON
-array of official names because some projects appear under more than one axis.
-The saved mapping records the source URLs and counts. Without
-`--require-priorities`, unmatched projects receive SQL `NULL` and their IDs are
-logged. With that flag, any unmatched project stops publication.
+This part adds company information to the organisations already found in UMIS.
+It lives in `commercial_registry/` and writes to `commercial_profiles` in the
+same `data/combined.sqlite` file.
 
-The API and portal exports are separate requests, not a single transactional
-snapshot. Their retrieval times are recorded; differences may need review if
-the portal changes during a run. Membership in two axes does not give an
-allocation percentage: summing the project's full value under both would
-double-count it.
+Each profile is linked to `entities` through `entity_id`. The organisation's
+`registry_identifier` is the identifier intended for the future RegiX lookup.
+This lets you connect a company's profile to its projects without matching names.
 
-## Saved downloads and access problems
+### What is saved?
 
-During development on 30 September 2026, some direct requests returned gateway
-rejections marked HTTP 200. A later complete live run succeeded, downloading
-the API response and all five axis exports in about 30 seconds. This environment
-initially needed a manually exported CA bundle. Version 0.2.0 uses the computer's
-certificate store through [truststore](https://truststore.readthedocs.io/).
-The pipeline detects HTML error pages, archives them and fails; it never treats
-them as a successful extraction.
+| Columns | Meaning and current source |
+| --- | --- |
+| `entity_id`, `registry_identifier` | The link to the UMIS entity and its organisation identifier. |
+| `registered_name` | The UMIS name, with a synthetic fallback if missing. |
+| `registered_municipality`, `registered_address` | The UMIS location, with synthetic fallbacks where missing. |
+| `legal_form` | The company's legal form; currently synthetic. |
+| `economic_activity_code` | Its economic activity code; currently synthetic. |
+| `capital_amount`, `capital_currency` | Registered capital and its currency; currently synthetic. |
+| `lookup_status` | Whether the identifier can be used by the current test source. |
+| `retrieved_at` | When the profile was last refreshed. |
 
-An earlier verified snapshot was built from the browser's full API download
-and five official axis exports. Those fallback inputs and their checksums are
-in `data/browser-input/`. The delivered database is from the later automatic
-run, whose original responses are under `data/runs/`. To rebuild the browser
-snapshot without network access:
+Registered capital is intended to come from RegiX field `00310`. Paid-in capital
+is a different field (`00320`) and is not included. Amounts are stored as decimal
+text to preserve their value. The sample currency is EUR; the live response's
+currency still needs to be verified. Unknown capital is `NULL`, not zero.
+
+There is **one current profile per entity**. Rerunning the pipeline updates that
+profile without adding a duplicate. It does not keep a monthly history of company
+profiles. Known UMIS details are retained even when an identifier is missing or
+unsupported. A status of `ok` means the test source accepts the identifier; it does
+not confirm a real registry match.
+
+After the first full run, refresh just these profiles with:
 
 ```sh
-python3 -m eumis \
-  --input data/browser-input/opendata.json.gz \
-  --source-url 'https://2020.eufunds.bg/api/v1.0/opendata?ProgrammeId=8010862' \
-  --priority-map data/browser-input/priority-map.json \
-  --require-priorities
+python3 -m commercial_registry --mode synthetic
 ```
 
-For a new manual download, open the official
-[API documentation](https://2020.eufunds.bg/swagger/index.html#/OpenDataApi/OpenDataApi_GetData),
-choose **Try it out**, enter `8010862` as `ProgrammeId`, execute, then use the
-response body's **Download** button. Pass the saved JSON or XML to `--input`
-and record its origin with `--source-url`. Compressed `.gz` inputs also work.
-Omit `--priority-map` to retrieve a fresh mapping online. A supplied mapping is
-a snapshot: do not assume it covers projects added since it was created.
+The future source is RegiX **GetActualStateV3**. Live access is not implemented:
+credentials alone will not enable it. The connection and response handling still
+need to be completed. See the [commercial module notes](commercial_registry/README.md)
+for the selected API fields.
 
-Certificate verification stays enabled. If a certificate error remains on a
-company network, ask IT to check the machine's trusted certificates and VPN or
-proxy configuration. An IT-provided CA bundle can be selected explicitly with
-`--ca-file /path/to/trusted-ca.pem`. The log and manifest record whether the run
-used the system store or a custom bundle. Fully offline replay needs neither.
+## Employment Registry
 
-`--timeout` and `--attempts` control bounded retries for temporary network or
-server failures. Certificate errors stop immediately with guidance; repeating
-the request cannot fix trust settings. Website outages, access restrictions and
-source-data changes can still prevent a live extraction. Such failures do not
-silently fall back to old data and do not replace the previous database.
+This part tracks how employment changes over time for each UMIS organisation.
+It lives in `employment_registry/` and writes to `employment_snapshots` in
+`data/combined.sqlite`. Every row links back to `entities` through `entity_id`.
 
-The complete live flow is verified on macOS. The Windows lock path is covered
-by simulated tests; a native Windows or Linux live run has not been verified.
-On Windows, close database viewers if they prevent replacement of the file.
+### How the monthly history works
 
-## Queries
+There is **one row per entity per completed month**, identified by `entity_id`
+and `as_of_date`. The date is the last day of that month.
 
-Projects with their beneficiary and axes:
+The first run builds synthetic history from January 2023 through the last completed
+month. Later runs add newly completed months and fill gaps, while skipping successful
+rows already saved. For example, a run in October 2026 includes September 2026;
+a run in November can add October without replacing September.
 
-```sql
-SELECT p.project_id, p.name, e.entity_name, p.priority_axes
-FROM projects AS p
-JOIN entities AS e ON e.entity_id = p.beneficiary_entity_id;
-```
+No monthly scheduler has been installed. Running the pipeline each month is enough
+to extend the history. The synthetic history does not establish that an organisation
+actually existed or employed people during those months.
 
-Entities that appear as both beneficiary and partner:
+### What is saved?
 
-```sql
-SELECT e.entity_id, e.entity_name
-FROM entities AS e
-WHERE EXISTS (
-    SELECT 1 FROM projects AS p
-    WHERE p.beneficiary_entity_id = e.entity_id
-)
-AND EXISTS (
-    SELECT 1 FROM projects AS p, json_each(p.partners) AS partner
-    WHERE json_extract(partner.value, '$.entityId') = e.entity_id
-);
-```
+| Columns | What they tell you |
+| --- | --- |
+| `entity_id`, `registry_identifier` | Which organisation the figures belong to. |
+| `as_of_date` | The month-end date the figures describe. |
+| `employee_count` | The number of distinct people. |
+| `active_contract_count` | The number of active employment relationships. One person can have several. |
+| `permanent_count`, `fixed_term_count`, `other_term_count`, `unknown_term_count` | Contract counts grouped by duration. |
+| `full_time_count`, `part_time_count`, `other_hours_count`, `unknown_hours_count` | Contract counts grouped by working-time status, where that status can be established. |
+| `hours_reported_count`, `hours_missing_count` | Contracts with usable reported hours, or without them. |
+| `hours_distribution` | Counts grouped by reported hours, keeping daily and weekly hours separate. |
+| `snapshot_status`, `privacy_status` | Whether figures are available, unavailable or suppressed. |
+| `source_report_date`, `retrieved_at` | When the source report was produced and when the pipeline retrieved it. |
 
-Projects under one axis (each project returned once):
+The current duration mapping treats code `001` as permanent and codes `002`–`006`
+and `017` as fixed-term. Other codes go into `unknown_term_count`.
+`other_term_count` remains zero until an explicit mapping is defined. These are
+development rules that must be checked before using live historical data.
 
-```sql
-SELECT p.project_id, p.name
-FROM projects AS p
-WHERE EXISTS (
-    SELECT 1 FROM json_each(p.priority_axes)
-    WHERE value = 'Just transition'
-);
-```
+Working hours alone do not reliably establish full-time or part-time status.
+For now, all active contracts go into `unknown_hours_count`; the other three
+working-time counts are zero. Those zeros do not mean nobody works full-time.
+The reported hours are still useful: `{"daily:8":20,"weekly:40":5}` means
+20 contracts reporting eight hours per day and five reporting 40 hours per week.
 
-Partners of each project:
+Missing or unsupported organisation identifiers produce `NULL` measures with an
+explanatory status. Missing information must not be read as zero employees.
 
-```sql
-SELECT p.project_id, e.entity_name
-FROM projects AS p, json_each(p.partners) AS partner
-JOIN entities AS e ON e.entity_id = json_extract(partner.value, '$.entityId');
-```
+### Personal information
 
-## Checks and logs
+Only organisation-level summaries are saved. The current synthetic records use
+fictional employee identifiers temporarily to count distinct people. Employee names,
+IDs, hashed IDs, salaries and raw employment responses are not saved to the database
+or log files.
+
+The module also has an optional suppression setting: if a positive count is smaller
+than a chosen threshold, it hides all counts for that organisation and month.
+This is a test feature, disabled by default for synthetic data. Rules for handling
+real personal information still need to be agreed before live access is enabled.
+
+### Run it separately
+
+Add all missing completed months:
 
 ```sh
-python -m unittest discover -s tests -v
+python3 -m employment_registry --mode synthetic
 ```
 
-The connection tests cover trusted certificates, explicit CA bundles, setup
-errors, retries, failed-run preservation and exclusive output locks, including
-the simulated Windows lock path. Each real run checks source counts, unique project/entity IDs,
-all entity references, project links, and SQLite integrity and foreign keys.
+Process a specific completed month, or a range:
 
-The UTF-8 log includes source URLs, timings, retries, failures, source metadata,
-null counts, duplicate contract counts, overlapping entity roles, axis coverage
-and a database checksum. The manifest contains the same extraction context in
-machine-readable form. Raw downloads support inspection and replay without
-requiring an `extractions` table.
+```sh
+python3 -m employment_registry --mode synthetic --month 2026-09
+python3 -m employment_registry --mode synthetic --from-month 2023-01 --through 2023-12
+```
 
-The first verified snapshot contains **728 projects, 1,554 entities and 2,225
-contract records**. All projects have a verified axis; 148 appear in two axes,
-13 entities are both beneficiary and partner, and 102 additional contract rows
-share identifiers with earlier rows. All were retained.
+Use `--refresh` if you deliberately want to recalculate rows already saved.
+Otherwise, rerunning a successful month leaves its figures unchanged.
+
+The future source is RegiX **GetEmploymentContracts**. Live access is not implemented,
+and the availability of January 2023 history has not been confirmed. The future
+connection must return the employment state at each historical date; today's
+contracts cannot stand in for past months. More technical details are in the
+[employment module notes](employment_registry/README.md).
+
+## A few details to keep in mind when analysing the data
+
+- Identifiers and postal codes are text, so leading zeros are preserved.
+- Amounts are stored as decimal text to retain their exact values. Use Python's
+  `Decimal` for exact calculations; converting to floating point can round them.
+- The source can repeat `contract_id`. Each source row is retained under its own
+  `record_id`, which is only meaningful within that extract.
+- An organisation can be a beneficiary in one project and a partner in another.
+  These roles can be found through the project beneficiary and partner fields.
+- Joining an employer to several projects or months can repeat its employee count.
+  Check the level of your query before adding up figures. Employer headcount is
+  not a measure of jobs created by a project.
+
+## English translation
+
+The final step replaces Bulgarian text in the existing columns. It does not add
+translation tables, extra language columns or a second database.
+
+Translation uses the **Argos Bulgarian-to-English 1.9 model**, running locally
+through CTranslate2 and SentencePiece. Database text stays on the computer, and
+no translation API key is needed. A small glossary keeps common labels consistent.
+Completed translations are reused when the same text appears again.
+
+IDs, codes, dates, amounts and counts stay unchanged. This means a source contract
+identifier can still contain Cyrillic characters. Names and descriptions are
+machine-translated and may need review before external use.
+
+To translate only the existing database:
+
+```sh
+python3 -m translation
+```
+
+More detail is in the [translation notes](translation/README.md).
+
+## Run a single part
+
+After the first full run, these commands can be used independently. Use the same
+Python environment as the main pipeline.
+
+| Command | What it does |
+| --- | --- |
+| `python3 -m shared_database` | Checks the existing shared file and applies supported schema upgrades. It does not download data. |
+| `python3 -m commercial_registry --mode synthetic` | Refreshes company profiles. |
+| `python3 -m employment_registry --mode synthetic` | Adds missing completed employment months. |
+| `python3 -m translation` | Translates any remaining Bulgarian text. |
+
+For a specific completed employment month:
+
+```sh
+python3 -m employment_registry --mode synthetic --month 2026-09
+```
+
+Add `--refresh` only if you want to recalculate existing rows for that month.
+
+The original UMIS module also works on its own. It creates a separate extract,
+which must be merged explicitly:
+
+```sh
+python3 -m eumis --require-priorities --output data/manual-umis
+python3 -m shared_database --umis-db data/manual-umis/regions.sqlite
+```
+
+Then refresh the registry tables and run translation if you want the complete
+English output. The main command handles all these steps automatically.
+Do not point UMIS directly at the shared database: its standalone loader rebuilds
+its output and would remove the registry tables.
+
+Individual commands save their own changes. They do not provide the whole-run
+protection of `run_pipeline.py`.
+
+## Files and logs
+
+| Location | What to use it for |
+| --- | --- |
+| `data/combined.sqlite` | The database to open for analysis. |
+| `data/update.log` | Start here to see which step succeeded or failed. |
+| `data/runs/` | Run folders with detailed logs, extraction summaries, source responses and priority mappings. |
+| `data/translation.log` | Translation progress and errors. |
+| `data/translation-cache.json` | Previously translated text, indexed by a hash of the source text. |
+| `data/translation-model/` | The downloaded offline translation model. |
+
+Shared-database checks also write `shared_database.log` beside the file being
+processed. During a full run, that is inside the run folder.
+
+The Python folders keep each part separate: `eumis/`, `commercial_registry/`,
+`employment_registry/`, `shared_database/` and `translation/`.
+The `schema.sql` files define the tables and their rules; Python reads them when
+needed. You do not have to run these files manually. The small `__init__.py` and
+`__main__.py` files let each folder run with `python3 -m ...`.
+
+Generated data, logs and the local Python environment are excluded from Git.
+Older registry databases, if present under `data/synthetic/`, are imported when
+the shared file is first created. They are retained as backups and are no longer
+updated by the main workflow.
+
+## If a run fails
+
+Check `data/update.log` first, then the relevant run log. Fix the reported problem
+and rerun the same command; completed translations can be reused.
+
+For a missing Python package, install `requirements.txt` using the same Python
+that runs the pipeline. For a certificate error on a company network, check the
+computer's trusted certificates with IT. The downloader uses the operating
+system's certificate store and keeps HTTPS verification enabled.
+
+Temporary website failures are retried within the downloader's limits. A failed
+or incomplete response stops the run; it is not silently replaced with old data.
+If Windows prevents a database file from being replaced, close any viewer that
+has it open and try again. The workflow has been exercised on macOS; native
+Windows and Linux runs have not yet been verified.
+
+## Development checks and source documentation
+
+Run the checks without downloading live data:
+
+```sh
+python3 -m unittest discover -s commercial_registry/tests -v
+python3 -m unittest discover -s employment_registry/tests -v
+python3 -m unittest discover -s shared_database/tests -v
+python3 -m unittest discover -s translation/tests -v
+```
+
+Source documentation:
+
+- [UMIS Open Data API](https://2020.eufunds.bg/swagger/index.html#/OpenDataApi/OpenDataApi_GetData)
+- [Programme priority axes](https://2020.eufunds.bg/en/8010862/0/PriorityLines)
+- [Commercial Registry — GetActualStateV3](https://info-regix.egov.bg/public/administrations/AV/registries/operations/TechnoLogica.RegiX.AVTRAdapter.APIService.ITRAPI/GetActualStateV3)
+- [Employment Registry — GetEmploymentContracts](https://info-regix.egov.bg/public/administrations/NRA/registries/operations/TechnoLogica.RegiX.NRAEmploymentContractsAdapter.APIService.INRAEmploymentContractsAPI/GetEmploymentContracts)
+
+Live RegiX mode is not implemented yet. Before enabling it, the authorised access,
+response formats, employment history coverage and privacy rules need to be verified.
+Synthetic employment history should remain separate from any future live dataset.

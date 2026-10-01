@@ -1,2 +1,3 @@
-# Use the certificates trusted by the computer running the pipeline.
 truststore==0.10.4
+ctranslate2==4.8.2
+sentencepiece==0.2.2
