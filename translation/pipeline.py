@@ -16,7 +16,7 @@ FIELDS = {
     'entities': ('entity_id', ('entity_name','entity_address','entity_city','entity_municipality','entity_district')),
     'projects': ('project_id', ('source_of_funding','name','description','status','place_of_execution','priority_axes')),
     'contract_records': ('record_id', ('entity_type','description')),
-    'commercial_profiles': ('entity_id', ('registered_name','registered_municipality','registered_address','legal_form')),
+    'commercial_profiles': ('entity_id', ('registered_name','registered_municipality','registered_address','legal_form','subject_of_activity')),
 }
 JSON_FIELDS = {'place_of_execution', 'priority_axes'}
 JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
@@ -67,9 +67,13 @@ def run(database, translator=None, cache_path=None, log=None):
         unique = set()
         names = set()
         for table, (key, columns) in FIELDS.items():
+            # Translation can also run on a database that has not had the new field added yet.
+            if table == 'commercial_profiles':
+                available = {row[1] for row in db.execute('PRAGMA table_info(commercial_profiles)')}
+                columns = tuple(c for c in columns if c != 'subject_of_activity' or c in available)
             for record in db.execute(f'SELECT {key},{",".join(columns)} FROM {table}'):
                 values = dict(zip(columns, record[1:]))
-                names.update(value for column, value in values.items() if table in ('entities', 'commercial_profiles') and isinstance(value, str))
+                names.update(value for column, value in values.items() if table in ('entities', 'commercial_profiles') and column != 'subject_of_activity' and isinstance(value, str))
                 parts = [text for column, value in values.items() for text in text_parts(value, column)]
                 if parts:
                     unique.update(parts)

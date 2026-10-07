@@ -46,6 +46,11 @@ def create_registry(db, table):
         if statement.strip():
             db.execute(statement)
 
+    # Keep the shared upgrade command compatible with profiles created before activity text.
+    columns = {row[1] for row in db.execute(f'PRAGMA table_info({table})')}
+    if table == 'commercial_profiles' and 'subject_of_activity' not in columns:
+        db.execute('ALTER TABLE commercial_profiles ADD COLUMN subject_of_activity TEXT')
+
 
 def import_history(db, path, table):
     # Import the previous files once, keeping counts and dates exactly as stored.
@@ -171,6 +176,8 @@ def main(argv=None):
                         default=ROOT / 'data/synthetic/commercial/commercial.sqlite')
     parser.add_argument('--employment-history', type=Path,
                         default=ROOT / 'data/synthetic/employment/employment.sqlite')
+    parser.add_argument('--no-history-import', action='store_true',
+                        help='Create tables without importing older separate registry files')
     args = parser.parse_args(argv)
     args.database.parent.mkdir(parents=True, exist_ok=True)
     # One short log beside the database records refreshes and the initial history import.
@@ -183,7 +190,9 @@ def main(argv=None):
         if args.umis_db is None:
             result = upgrade(args.database)
         else:
-            result = refresh(args.umis_db, args.database, args.commercial_history, args.employment_history)
+            result = refresh(args.umis_db, args.database,
+                             None if args.no_history_import else args.commercial_history,
+                             None if args.no_history_import else args.employment_history)
         logger.info('%s SUCCESS %s', timestamp, json.dumps(result))
         print(f'Shared database ready: {args.database}\nRows: {result["counts"]}')
         return 0

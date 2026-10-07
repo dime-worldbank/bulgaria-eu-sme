@@ -100,6 +100,10 @@ def transaction(database, schema_file):
         for statement in schema_file.read_text(encoding='utf-8').split(';'):
             if statement.strip():
                 db.execute(statement)
+        # Older databases gain the new field without rebuilding their saved profiles.
+        columns = {row[1] for row in db.execute('PRAGMA table_info(commercial_profiles)')}
+        if 'subject_of_activity' not in columns:
+            db.execute('ALTER TABLE commercial_profiles ADD COLUMN subject_of_activity TEXT')
         db.execute('PRAGMA application_id = 1163218259')
         db.execute('PRAGMA user_version = 2')
         yield db

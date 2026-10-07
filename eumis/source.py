@@ -8,6 +8,7 @@ import http.cookiejar
 import json
 import logging
 import random
+import re
 import ssl
 import time
 import urllib.error
@@ -118,7 +119,10 @@ class Client:
                 LOG.info("RESPONSE %s", dumps(receipt))
                 # Some website errors arrive with a success status; check the content too.
                 if b"Request Rejected" in body[:2048] or b"<html" in body[:512].lower() and "text/html" not in accept:
-                    raise DataError("The site returned an HTML rejection/error page, not data; response archived")
+                    support = re.search(rb"support ID is:\s*<?([0-9]+)", body[:4096], re.I)
+                    reference = f" Support ID: {support.group(1).decode('ascii')}." if support else ""
+                    raise DataError("The site returned an HTML rejection/error page, not data; response archived."
+                                    + reference)
                 return body
             except urllib.error.HTTPError as exc:
                 LOG.warning("HTTP status=%s url=%s", exc.code, url)

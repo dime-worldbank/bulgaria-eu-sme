@@ -162,6 +162,19 @@ class SharedDatabaseTests(unittest.TestCase):
             upgrade(missing)
         self.assertFalse(missing.exists())
 
+    def test_activity_column_upgrade_preserves_existing_profiles_and_history(self):
+        history = self.rows('employment_snapshots')
+        with sqlite3.connect(self.output) as db:
+            db.execute('ALTER TABLE commercial_profiles DROP COLUMN subject_of_activity')
+            fields = [row[1] for row in db.execute('PRAGMA table_info(commercial_profiles)')]
+            before = db.execute('SELECT * FROM commercial_profiles').fetchall()
+        upgrade(self.output)
+        upgrade(self.output)
+        with sqlite3.connect(self.output) as db:
+            self.assertEqual(db.execute(f'SELECT {",".join(fields)} FROM commercial_profiles').fetchall(), before)
+            self.assertIsNone(db.execute('SELECT subject_of_activity FROM commercial_profiles').fetchone()[0])
+        self.assertEqual(self.rows('employment_snapshots'), history)
+
     def test_replacing_the_staging_file_is_rejected(self):
         before = self.source.read_bytes()
         with self.assertRaises(ValueError):

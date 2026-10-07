@@ -8,9 +8,9 @@ from collections import Counter
 from pathlib import Path
 
 from .runtime import ROOT, RegistryError, fingerprint, now, read_entities, run_log, save_row, transaction
-from .source import DOCUMENTATION, LiveSource, SyntheticSource
+from .source import DOCUMENTATION, NACE_SOURCE, NACE_VERSION, LiveSource, SyntheticSource
 
-COLUMNS = ('registered_name', 'legal_form', 'economic_activity_code', 'registered_municipality', 'registered_address', 'capital_amount', 'capital_currency')
+COLUMNS = ('registered_name', 'legal_form', 'economic_activity_code', 'subject_of_activity', 'registered_municipality', 'registered_address', 'capital_amount', 'capital_currency')
 
 
 def run(args, source=None):
@@ -18,6 +18,8 @@ def run(args, source=None):
         LiveSource()
     database = args.database.resolve()
     details = {'input_database': str(args.umis_db.resolve()), 'source_documentation': DOCUMENTATION,
+               'activity_classification': NACE_VERSION, 'activity_source': NACE_SOURCE,
+               'activity_assignment': 'synthetic; subject_of_activity uses the official English class description',
                'field_sources': 'UMIS name, municipality and address when populated; synthetic values for remaining fields'}
     with run_log(database, 'commercial_registry', details) as (manifest, log):
         entities = read_entities(args.umis_db)

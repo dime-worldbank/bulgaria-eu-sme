@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS commercial_profiles (
     registered_name TEXT,
     legal_form TEXT,
     economic_activity_code TEXT,
+    subject_of_activity TEXT,
     registered_municipality TEXT,
     registered_address TEXT,
     capital_amount TEXT,

@@ -29,6 +29,12 @@ ROOT = Path(__file__).resolve().parent.parent
 API_URL = f"{BASE}/api/v1.0/opendata?ProgrammeId={PROGRAMME_ID}"
 
 
+def fetch_open_data(client):
+    # Start a normal portal session before calling the API. The client keeps its cookies.
+    client.get(f"{BASE}/en/0/0/OpenData", "session-page.html", "text/html")
+    return client.get(API_URL, "opendata.json", "application/json")
+
+
 # Accept text or a missing value; reject unexpected types.
 def text(value, field):
     if value is not None and not isinstance(value, str):
@@ -262,7 +268,7 @@ def run_locked(args, output: Path) -> Path:
             client.receipts.append(receipt)
             LOG.info("INPUT %s", dumps(receipt))
         else:
-            body = client.get(API_URL, "opendata.json", "application/json")
+            body = fetch_open_data(client)
         data = parse_data(body)
         manifest["source_metadata"] = {k: v for k, v in data.items() if k not in {"projects", "contracts", "entities"}}
         LOG.info("SOURCE_METADATA %s", dumps(manifest["source_metadata"]))

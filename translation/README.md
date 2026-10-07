@@ -1,10 +1,19 @@
 # English database output
 
-The main command finishes with this step:
+The main command includes translation by default:
 
 ```sh
 python3 run_pipeline.py
 ```
+
+To update the database without translation:
+
+```sh
+python3 run_pipeline.py --skip-translation
+```
+
+This skips the model and translation cache. It does not undo previously saved
+translations. You can combine it with `--skip-umis` to keep the existing UMIS data.
 
 To translate an existing shared database without downloading or regenerating data:
 
@@ -59,7 +68,7 @@ truncation. Empty, incomplete and still-Cyrillic results stop the operation.
 
 A standalone translation uses one SQLite transaction: failure leaves previous
 values in place. The main runner works on a temporary copy containing saved history
-and publishes it only after extraction, enrichment, translation and validation
+and publishes it only after extraction, enrichment, validation and any requested translation
 all succeed. It refuses to overwrite a shared file changed by another writer while
 the run was working. Temporary SQLite files are removed; logs and extraction
 archives remain.

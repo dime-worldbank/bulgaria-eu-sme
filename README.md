@@ -6,7 +6,7 @@ It is part of the Bulgaria data case study for the DG REGIO partnership.
 
 The output is one file: **`data/combined.sqlite`**. It contains the projects,
 organisations, contracts, company profiles and monthly employment figures.
-Readable text is translated into English.
+Readable text is translated into English by default; translation can be skipped.
 
 **The UMIS data is real. The registry connections are still being developed.**
 Company profiles reuse names and locations from UMIS and fill missing fields with
@@ -36,13 +36,45 @@ The command downloads the latest UMIS data, updates the company profiles and
 employment history, then translates the text into English. Open
 `data/combined.sqlite` when it finishes.
 
+The UMIS download opens the public Open Data page first and keeps that session
+for the API and priority-axis requests. Direct API requests can otherwise receive
+an HTML "Request Rejected" page, even with HTTP status 200. Such pages are saved
+for diagnosis and rejected as data; their support ID is included in the error.
+HTTPS certificate checks stay enabled, and session cookies are not written to logs.
+
+To rebuild everything as on a first run:
+
+```sh
+python3 run_pipeline.py --fresh
+```
+
+This downloads UMIS again and creates all five tables from scratch. Commercial
+profiles and synthetic employment history from January 2023 are regenerated;
+saved registry history is not reused. The current database is replaced only after
+every step succeeds, so you do not need to delete the `data` folder. This option
+cannot be combined with `--skip-umis`. It still needs the live UMIS website to
+return valid data; deleting local files cannot resolve a rejected download.
+
+To update the database without running English translation:
+
+```sh
+python3 run_pipeline.py --skip-translation
+```
+
+This skips the translation model and leaves newly downloaded text in its source
+language. It does not undo translations already stored in the database.
+
 To keep the UMIS data already in the database and update the other parts:
 
 ```sh
 python3 run_pipeline.py --skip-umis
 ```
 
-This option needs a database from a previous full run.
+This option needs a database from a previous full run. Both options can be combined:
+
+```sh
+python3 run_pipeline.py --skip-umis --skip-translation
+```
 
 ## First-time setup
 
@@ -86,7 +118,9 @@ repository and `requirements.txt`, rather than copying the `.venv` folder.
 2. **The shared database is updated**, keeping the existing employment history.
 3. **Commercial profiles are refreshed**, using available UMIS details first.
 4. **Missing employment months are added**, starting from January 2023.
-5. **Readable text is translated into English**, and the finished database is checked.
+5. **Readable text is translated into English**, unless `--skip-translation` is set.
+
+The finished database is checked in both cases.
 
 All of this happens in a temporary copy. The main `combined.sqlite` is replaced
 only when every step succeeds. If a step fails, the previous database remains
@@ -159,10 +193,19 @@ This lets you connect a company's profile to its projects without matching names
 | `registered_name` | The UMIS name, with a synthetic fallback if missing. |
 | `registered_municipality`, `registered_address` | The UMIS location, with synthetic fallbacks where missing. |
 | `legal_form` | The company's legal form; currently synthetic. |
-| `economic_activity_code` | Its economic activity code; currently synthetic. |
+| `economic_activity_code` | A randomly assigned NACE Rev. 2 code, stored as text. |
+| `subject_of_activity` | The official English description matching that code; a synthetic substitute for the registered activity text. |
 | `capital_amount`, `capital_currency` | Registered capital and its currency; currently synthetic. |
 | `lookup_status` | Whether the identifier can be used by the current test source. |
 | `retrieved_at` | When the profile was last refreshed. |
+
+Activity assignments use the 615 classes in the bundled
+[Eurostat NACE Rev. 2 list](https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/codelist/ESTAT/nace_r2?format=TSV).
+Each organisation keeps the same assignment across reruns. The codes and labels
+are official, but their assignment to organisations is random and does not describe
+those organisations' real activities. This is a test distribution, not a model of
+the programme's sector mix. The existing database gains `subject_of_activity`
+automatically when the commercial pipeline runs.
 
 Registered capital is intended to come from RegiX field `00310`. Paid-in capital
 is a different field (`00320`) and is not included. Amounts are stored as decimal
@@ -286,7 +329,7 @@ contracts cannot stand in for past months. More technical details are in the
 
 ## English translation
 
-The final step replaces Bulgarian text in the existing columns. It does not add
+The optional final step replaces Bulgarian text in the existing columns. It does not add
 translation tables, extra language columns or a second database.
 
 Translation uses the **Argos Bulgarian-to-English 1.9 model**, running locally
@@ -298,7 +341,12 @@ IDs, codes, dates, amounts and counts stay unchanged. This means a source contra
 identifier can still contain Cyrillic characters. Names and descriptions are
 machine-translated and may need review before external use.
 
-To translate only the existing database:
+Use `--skip-translation` on the main command to leave this step out. The runner
+will not load the model or update the translation cache. Previously translated
+rows remain translated unless refreshed from source, so the result may contain
+both Bulgarian and English text.
+
+To translate only the existing database later:
 
 ```sh
 python3 -m translation

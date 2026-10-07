@@ -1,4 +1,4 @@
-"""Build and publish one English database using the independent pipelines."""
+"""Build and publish the shared database, with optional English translation."""
 
 import argparse
 import hashlib
@@ -23,9 +23,14 @@ def fingerprint(path):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Update the shared database and translate it into English. Registry data remains synthetic.')
-    parser.add_argument('--skip-umis', action='store_true',
-                        help='Use the UMIS data already in combined.sqlite and update the registries and translation')
+    parser = argparse.ArgumentParser(description='Update the shared database, with English translation enabled by default. Registry data remains synthetic.')
+    source_mode = parser.add_mutually_exclusive_group()
+    source_mode.add_argument('--skip-umis', action='store_true',
+                        help='Use the UMIS data already in combined.sqlite and update the registries')
+    source_mode.add_argument('--fresh', action='store_true',
+                        help='Download UMIS and rebuild all tables without reusing saved registry history')
+    parser.add_argument('--skip-translation', action='store_true',
+                        help='Skip English translation; previously translated text is not restored')
     args = parser.parse_args(argv)
     data = ROOT/'data'
     output = data/'combined.sqlite'
@@ -40,10 +45,13 @@ def main(argv=None):
         ('Update shared database', 'shared_database', '--database', str(candidate)),
         ('Refresh commercial profiles', 'commercial_registry', '--umis-db', str(candidate), '--database', str(candidate), '--mode', 'synthetic'),
         ('Update employment history', 'employment_registry', '--umis-db', str(candidate), '--database', str(candidate), '--mode', 'synthetic'),
-        ('Translate database into English', 'translation', '--database', str(candidate)),
     ]
+    if not args.skip_translation:
+        steps.append(('Translate database into English', 'translation', '--database', str(candidate)))
     if not args.skip_umis:
         steps[0] = (*steps[0], '--umis-db', str(staging/'regions.sqlite'))
+        if args.fresh:
+            steps[0] = (*steps[0], '--no-history-import')
         steps.insert(0, ('Download UMIS', 'eumis', '--require-priorities', '--output', str(staging)))
 
     logger = logging.getLogger('run_pipeline')
@@ -55,9 +63,12 @@ def main(argv=None):
     handler.setFormatter(formatter)
     logger.addHandler(handler)
     try:
-        logger.info('START run=%s skip_umis=%s; registry mode=synthetic', run_id, args.skip_umis)
+        logger.info('START run=%s fresh=%s skip_umis=%s skip_translation=%s; registry mode=synthetic',
+                    run_id, args.fresh, args.skip_umis, args.skip_translation)
+        if args.skip_translation:
+            logger.info('SKIPPED step=translation; requested by --skip-translation')
         original_hash = fingerprint(output)
-        if output.exists():
+        if output.exists() and not args.fresh:
             # Start with the saved history, while leaving the published file available.
             source = sqlite3.connect(output.resolve().as_uri()+'?mode=ro', uri=True)
             target = sqlite3.connect(candidate)
@@ -85,7 +96,7 @@ def main(argv=None):
         finally:
             check.close()
         os.replace(candidate, output)
-        logger.info('SUCCESS published English database=%s', output)
+        logger.info('SUCCESS published database=%s', output)
         print(f'\nReady: {output}', flush=True)
         return 0
     except KeyboardInterrupt:
