@@ -6,16 +6,52 @@ python3 -m employment_registry --mode synthetic
 
 Output: `data/combined.sqlite`, table `employment_snapshots`.
 Create it with the first full run: `python3 run_pipeline.py`.
-The default adds missing month-end rows from January 2023 through the last completed
-month. The primary key is `(entity_id, as_of_date)`.
-`entity_id` is a foreign key to `entities(entity_id)`; the shared refresh retains
-older parent entities so every historical snapshot stays linked. Current incomplete months are
-rejected. Successful existing rows are skipped unless `--refresh` is specified.
+Each entity's history starts at the month-end six calendar months before its
+earliest linked `projects.initial_date`. Links include beneficiaries, partners,
+contractors and subcontractors. For example, 19 July 2023 starts at 31 January
+2023; 13 February 2024 starts at 31 August 2023. January 2023 is the earliest
+month available. Several roles or projects do not duplicate an entity's snapshots.
 
-A normal later run adds one row per entity for each newly completed month. It also
-fills gaps, so missing a scheduled run does not break the synthetic history. No
-scheduler has been installed. Use `--month YYYY-MM` to process a particular month,
-or `--from-month YYYY-MM --through YYYY-MM` for a range.
+History continues after project end, through the last completed month.
+The primary key is `(entity_id, as_of_date)`.
+`entity_id` is a foreign key to `entities(entity_id)`; the shared refresh retains
+older parent entities so every historical snapshot stays linked. If an entity no
+longer has a dated project in the current extract, its saved observation window is
+retained and new months are added. A new entity without a dated project link has
+no reliable start date, so it is reported in the log and gets no invented history.
+Current incomplete months are rejected. Successful existing rows are skipped
+unless `--refresh` is specified.
+
+A normal later run adds one row per tracked entity for each newly completed month.
+It also fills gaps, so missing a scheduled run does not break the synthetic history.
+No scheduler has been installed. Use `--month YYYY-MM` to process a particular
+month, or `--from-month YYYY-MM --through YYYY-MM` for a range.
+
+Every run removes saved rows before the entity's observation window. This cleanup
+covers the whole employment table even when `--month` is used. The log records
+how many rows were removed. Valid existing rows keep their values unless
+`--refresh` is requested. Cleanup and new rows commit together; a failed run rolls
+both back.
+
+## Project links for analysis
+
+The pipeline also creates the SQLite view `entity_projects`, with two columns:
+`entity_id` and `project_id`. Each pair appears once, even if the entity has several
+contracts or roles in the project. The view reads the existing UMIS tables; it
+does not add a stored table or duplicate data. It updates automatically when those
+tables change.
+
+Use this view in Power BI to select all entities linked to ERDF, JTF or a project
+priority axis. The existing beneficiary-only measures must also be changed;
+refreshing employment data alone does not change their selection logic. An entity
+linked to both funds can appear in both groups, but counts only once in an overall
+figure. Entities kept only through saved history have no current project link,
+so their funding source cannot be inferred from the view.
+
+For contractors and subcontractors, the linked project's start is a common
+reference date, not proof of when their contract or exposure to funding began.
+Employment change describes associated organisations; it does not establish a
+causal funding effect.
 
 ## Measures
 

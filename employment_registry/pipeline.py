@@ -5,9 +5,10 @@ import calendar
 import re
 import sqlite3
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from .project_links import PROJECT_LINKS_SQL
 from .runtime import ROOT, RegistryError, fingerprint, now, read_entities, run_log, save_row, transaction
 from .source import DOCUMENTATION, LiveSource, SyntheticSource
 from .transform import METRICS, aggregate, apply_privacy
@@ -29,7 +30,7 @@ def completed_month(today=None):
 
 
 def reference_dates(args):
-    # Default to all completed months since January 2023, including missed months.
+    # This is the available date range; each entity has its own start within it.
     last = completed_month()
     first = month_end(args.month or args.start)
     final = month_end(args.month or args.through or last.strftime('%Y-%m'))
@@ -43,6 +44,39 @@ def reference_dates(args):
     return result
 
 
+def observation_starts(path):
+    # Find the earliest linked project, whether the entity received or helped deliver it.
+    first_projects = {}
+    db = sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)
+    try:
+        for entity_id, value in db.execute(f"""
+                WITH entity_projects AS ({PROJECT_LINKS_SQL})
+                SELECT link.entity_id, project.initial_date
+                FROM entity_projects AS link
+                JOIN projects AS project ON project.project_id = link.project_id
+                WHERE project.initial_date IS NOT NULL
+                """):
+            try:
+                started = datetime.fromisoformat(value).date()
+            except (TypeError, ValueError):
+                raise RegistryError('A project start date is invalid. Employment history was not changed.') from None
+            first_projects[entity_id] = min(first_projects.get(entity_id, started), started)
+    finally:
+        db.close()
+    if not first_projects:
+        raise RegistryError('No dated entity-project links were found. Employment history was not changed.')
+    starts = {}
+    for entity_id, started in first_projects.items():
+        # Count calendar months, then use the last day of the observation month.
+        month_index = started.year * 12 + started.month - 1 - 6
+        year, month = divmod(month_index, 12)
+        if year < 1:
+            raise RegistryError('A project start date is outside the supported calendar.')
+        first = date(year, month + 1, calendar.monthrange(year, month + 1)[1])
+        starts[entity_id] = max(first, date(2023, 1, 31))
+    return starts
+
+
 def run(args, source=None):
     if args.mode != 'synthetic':
         LiveSource()
@@ -54,11 +88,53 @@ def run(args, source=None):
                'raw_responses_retained': False, 'refresh_existing': args.refresh}
     with run_log(database, 'employment_registry', details) as (manifest, log):
         entities = read_entities(args.umis_db)
+        starts = observation_starts(args.umis_db)
+        entity_ids = {entity_id for entity_id, _, _ in entities}
+        if not starts.keys() <= entity_ids:
+            raise RegistryError('A project participant has no matching entity. Employment history was not changed.')
+        manifest['entities_with_dated_projects'] = len(starts)
+
+        # A later UMIS extract can omit an old project. Keep that entity's saved window.
+        retained = 0
+        if database.exists():
+            saved = sqlite3.connect(database.resolve().as_uri() + '?mode=ro', uri=True)
+            try:
+                has_history = saved.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='employment_snapshots'"
+                ).fetchone()
+                if has_history:
+                    for entity_id, first in saved.execute(
+                            'SELECT entity_id, min(as_of_date) FROM employment_snapshots GROUP BY entity_id'):
+                        if entity_id in entity_ids and entity_id not in starts:
+                            starts[entity_id] = date.fromisoformat(first)
+                            retained += 1
+            finally:
+                saved.close()
+        manifest['entities_retained_from_history'] = retained
+        manifest['entities_without_observation_window'] = len(entity_ids - starts.keys())
         manifest['input_sha256'] = fingerprint(args.umis_db)
         manifest['source_entities'] = len(entities)
+        entities = [entity for entity in entities if entity[0] in starts]
+        manifest['tracked_entities'] = len(entities)
+        manifest['observation_rule'] = 'Six calendar months before the earliest linked project across all roles, no earlier than January 2023; continue after project end and retain saved windows for former participants.'
         source = source or SyntheticSource(2023)
         totals = Counter()
         with transaction(database, Path(__file__).with_name('schema.sql')) as db:
+            # Power BI can read this view without expanding the stored five-table model.
+            db.execute(f'CREATE VIEW IF NOT EXISTS entity_projects AS {PROJECT_LINKS_SQL}')
+            manifest['entity_project_links'] = db.execute('SELECT count(*) FROM entity_projects').fetchone()[0]
+            # Remove rows before the observation window in the same transaction as new rows.
+            # Even a single-month run enforces the observation window across saved history.
+            db.execute('CREATE TEMP TABLE observation_windows (entity_id TEXT PRIMARY KEY, starts_on TEXT NOT NULL)')
+            db.executemany('INSERT INTO observation_windows VALUES (?, ?)',
+                           [(entity_id, first.isoformat()) for entity_id, first in starts.items()])
+            removed = db.execute(
+                'DELETE FROM employment_snapshots WHERE NOT EXISTS '
+                '(SELECT 1 FROM observation_windows w WHERE w.entity_id=employment_snapshots.entity_id '
+                'AND employment_snapshots.as_of_date>=w.starts_on)').rowcount
+            manifest['removed_outside_observation_window'] = removed
+            log.info('OBSERVATION_WINDOWS entities=%s retained_from_history=%s without_window=%s removed_snapshots=%s',
+                     len(entities), retained, manifest['entities_without_observation_window'], removed)
             identifiers = {}
             for old in db.execute('SELECT DISTINCT entity_id, registry_identifier FROM employment_snapshots WHERE registry_identifier IS NOT NULL'):
                 identifiers.setdefault(old['entity_id'], set()).add(old['registry_identifier'])
@@ -69,6 +145,9 @@ def run(args, source=None):
                 existing = {row['entity_id']: row for row in db.execute('SELECT entity_id, snapshot_status FROM employment_snapshots WHERE as_of_date=?', (reference.isoformat(),))}
                 month_counts = Counter()
                 for entity_id, identifier, status in entities:
+                    if reference < starts[entity_id]:
+                        month_counts['before_observation_window'] += 1
+                        continue
                     # Existing successful rows stay stable. Newly linked organisations can fill gaps.
                     old = existing.get(entity_id)
                     if old and not args.refresh and (old['snapshot_status'] == 'ok' or status != 'eligible'):

@@ -49,7 +49,7 @@ python3 run_pipeline.py --fresh
 ```
 
 This downloads UMIS again and creates all five tables from scratch. Commercial
-profiles and synthetic employment history from January 2023 are regenerated;
+profiles and synthetic employment history within each entity's observation window are regenerated;
 saved registry history is not reused. The current database is replaced only after
 every step succeeds, so you do not need to delete the `data` folder. This option
 cannot be combined with `--skip-umis`. It still needs the live UMIS website to
@@ -117,7 +117,7 @@ repository and `requirements.txt`, rather than copying the `.venv` folder.
 1. **UMIS downloads the programme data** and finds the priority axes for each project.
 2. **The shared database is updated**, keeping the existing employment history.
 3. **Commercial profiles are refreshed**, using available UMIS details first.
-4. **Missing employment months are added**, starting from January 2023.
+4. **Missing employment months are added**, starting six months before each entity's earliest linked project, across all roles (January 2023 at the earliest). Rows outside these windows are removed.
 5. **Readable text is translated into English**, unless `--skip-translation` is set.
 
 The finished database is checked in both cases.
@@ -231,7 +231,8 @@ for the selected API fields.
 
 ## Employment Registry
 
-This part tracks how employment changes over time for each UMIS organisation.
+This part tracks how employment changes over time for entities linked to UMIS projects,
+including beneficiaries, partners, contractors and subcontractors.
 It lives in `employment_registry/` and writes to `employment_snapshots` in
 `data/combined.sqlite`. Every row links back to `entities` through `entity_id`.
 
@@ -240,14 +241,48 @@ It lives in `employment_registry/` and writes to `employment_snapshots` in
 There is **one row per entity per completed month**, identified by `entity_id`
 and `as_of_date`. The date is the last day of that month.
 
-The first run builds synthetic history from January 2023 through the last completed
-month. Later runs add newly completed months and fill gaps, while skipping successful
-rows already saved. For example, a run in October 2026 includes September 2026;
-a run in November can add October without replacing September.
+Each entity's history starts six calendar months before its earliest linked project
+start date, at that month's end. A project starting on 19 July 2023 gets observations
+from 31 January 2023; one starting on 13 February 2024 starts at 31 August 2023.
+The earliest project across all roles determines the window. January 2023 is the
+earliest available month. An entity is counted once, even when it has several
+roles or projects. History continues after project end.
+
+Later runs add newly completed months and fill gaps, while skipping successful
+rows already saved. Rows before the observation window are removed in the same
+transaction. If a later extract omits an entity's projects, its saved window and
+history are retained. New entities without a dated project link are reported in
+the log; a start date is not invented for them.
+For example, a run in October 2026 includes September 2026; a run in November can
+add October without replacing September.
 
 No monthly scheduler has been installed. Running the pipeline each month is enough
 to extend the history. The synthetic history does not establish that an organisation
 actually existed or employed people during those months.
+
+### Connecting every entity to funding in Power BI
+
+The employment pipeline creates a view called `entity_projects`. It has one unique
+`entity_id`–`project_id` pair for each beneficiary, partner, contractor or
+subcontractor link. It reads the existing tables, so the database still has five
+stored tables. The view can be imported as another query in Power BI.
+
+Connect `projects[project_id]` to `entity_projects[project_id]` and
+`entities[entity_id]` to `entity_projects[entity_id]`, both one-to-many with single
+direction from the parent. Keep existing relationships. Measures use the distinct
+IDs in this view to select employment records. The funding filter therefore
+selects all project participants rather than only beneficiaries. Refreshing the
+database does not update DAX measures that still select `beneficiary_entity_id`.
+
+An entity connected to both funds can appear in both fund groups, but is counted
+once overall. A whole project's value must not be repeated and added once per
+participant. Project value per net additional employee is an association, not a
+verified cost of job creation. Public bodies are included unless deliberately
+filtered out. All employment figures are still synthetic.
+
+For contractors, project start is the agreed reference point; it need not match
+the beginning of their contract. Former participants retained only through saved
+history have no current project link from which to assign a funding source.
 
 ### What is saved?
 
