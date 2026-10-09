@@ -5,21 +5,23 @@ This project brings together information about organisations involved in the
 It is part of the Bulgaria data case study for the DG REGIO partnership.
 
 The output is one file: **`data/combined.sqlite`**. It contains the projects,
-organisations, contracts, company profiles and monthly employment figures.
+organisations, contracts, company profiles, entity employment and official district employment figures.
 Readable text is translated into English by default; translation can be skipped.
 
 **The UMIS data is real. The registry connections are still being developed.**
 Company profiles reuse names and locations from UMIS and fill missing fields with
-synthetic values. Employment figures are entirely synthetic. RegiX access has not
+synthetic values. Entity employment figures are entirely synthetic; the separate
+NSI district employment series is official data. RegiX access has not
 yet been configured.
 
-The three pipelines have separate folders and share the same database:
+The four data pipelines have separate folders and share the same database:
 
 | Pipeline | Folder | What it adds | Current source |
 | --- | --- | --- | --- |
 | UMIS | `eumis/` | Projects, organisations, contracts and priority axes. | Live public data. |
 | Commercial Registry | `commercial_registry/` | A company profile for each organisation. | Known UMIS details, with synthetic values for missing company information. |
 | Employment Registry | `employment_registry/` | Monthly employee and contract counts for each organisation. | Synthetic records, summarised before saving. |
+| Territorial statistics | `territorial_statistics/` | Month-end employment for all 28 districts. | Official NSI time-series workbook. |
 
 Jump to the [Commercial Registry](#commercial-registry) or
 [Employment Registry](#employment-registry) sections for their fields and update rules.
@@ -33,7 +35,7 @@ python3 run_pipeline.py
 ```
 
 The command downloads the latest UMIS data, updates the company profiles and
-employment history, then translates the text into English. Open
+entity employment history, imports the NSI district series, then translates the text into English. Open
 `data/combined.sqlite` when it finishes.
 
 The UMIS download opens the public Open Data page first and keeps that session
@@ -48,12 +50,14 @@ To rebuild everything as on a first run:
 python3 run_pipeline.py --fresh
 ```
 
-This downloads UMIS again and creates all five tables from scratch. Commercial
+This downloads UMIS again and creates all six tables from scratch. Commercial
 profiles and synthetic employment history within each entity's observation window are regenerated;
 saved registry history is not reused. The current database is replaced only after
 every step succeeds, so you do not need to delete the `data` folder. This option
 cannot be combined with `--skip-umis`. It still needs the live UMIS website to
 return valid data; deleting local files cannot resolve a rejected download.
+The NSI step imports its complete published history; a fresh rebuild cannot use
+cached NSI observations if the source is unavailable.
 
 To update the database without running English translation:
 
@@ -118,13 +122,17 @@ repository and `requirements.txt`, rather than copying the `.venv` folder.
 2. **The shared database is updated**, keeping the existing employment history.
 3. **Commercial profiles are refreshed**, using available UMIS details first.
 4. **Missing employment months are added**, starting six months before each entity's earliest linked project, across all roles (January 2023 at the earliest). Rows outside these windows are removed.
-5. **Readable text is translated into English**, unless `--skip-translation` is set.
+5. **Official NSI district employment is refreshed**, including revisions to published history.
+6. **Readable text is translated into English**, unless `--skip-translation` is set.
 
 The finished database is checked in both cases.
 
 All of this happens in a temporary copy. The main `combined.sqlite` is replaced
 only when every step succeeds. If a step fails, the previous database remains
 available and the reason is recorded in the logs.
+On normal updates, an NSI network outage can retain an already validated district
+series with an explicit warning. Invalid NSI data, a missing cache or a fresh
+rebuild still stops the run. See the [district import notes](territorial_statistics/README.md).
 
 Temporary database files are removed afterward. You do not need a separate
 `regions.sqlite` for the normal workflow. Extraction logs and source downloads
@@ -133,7 +141,7 @@ are kept so a run can be checked later.
 Run one update at a time. If another process changes the main database during a
 run, the runner stops rather than overwriting those changes.
 
-## The five tables
+## The six tables
 
 | Table | What it contains |
 | --- | --- |
@@ -142,6 +150,7 @@ run, the runner stops rather than overwriting those changes.
 | `contract_records` | The contract records reported by UMIS. |
 | `commercial_profiles` | One current profile per organisation, including its name, address, legal form, activity and capital. |
 | `employment_snapshots` | One employment summary per organisation and completed month. |
+| `district_employment` | Official NSI employment per district and published month-end; separate from entity snapshots. |
 
 `entity_id` connects each organisation to its commercial profile and employment
 history. Both links are enforced by the database. The project and contract tables
@@ -264,8 +273,8 @@ actually existed or employed people during those months.
 
 The employment pipeline creates a view called `entity_projects`. It has one unique
 `entity_id`–`project_id` pair for each beneficiary, partner, contractor or
-subcontractor link. It reads the existing tables, so the database still has five
-stored tables. The view can be imported as another query in Power BI.
+subcontractor link. It reads the existing tables without storing duplicate links.
+The view can be imported as another query in Power BI.
 
 Connect `projects[project_id]` to `entity_projects[project_id]` and
 `entities[entity_id]` to `entity_projects[entity_id]`, both one-to-many with single
@@ -278,7 +287,7 @@ An entity connected to both funds can appear in both fund groups, but is counted
 once overall. A whole project's value must not be repeated and added once per
 participant. Project value per net additional employee is an association, not a
 verified cost of job creation. Public bodies are included unless deliberately
-filtered out. All employment figures are still synthetic.
+filtered out. All entity employment figures are still synthetic.
 
 For contractors, project start is the agreed reference point; it need not match
 the beginning of their contract. Former participants retained only through saved
@@ -399,6 +408,7 @@ Python environment as the main pipeline.
 | `python3 -m shared_database` | Checks the existing shared file and applies supported schema upgrades. It does not download data. |
 | `python3 -m commercial_registry --mode synthetic` | Refreshes company profiles. |
 | `python3 -m employment_registry --mode synthetic` | Adds missing completed employment months. |
+| `python3 -m territorial_statistics` | Refreshes official NSI district employment and historical revisions. |
 | `python3 -m translation` | Translates any remaining Bulgarian text. |
 
 For a specific completed employment month:
@@ -420,7 +430,7 @@ python3 -m shared_database --umis-db data/manual-umis/regions.sqlite
 Then refresh the registry tables and run translation if you want the complete
 English output. The main command handles all these steps automatically.
 Do not point UMIS directly at the shared database: its standalone loader rebuilds
-its output and would remove the registry tables.
+its output and would remove the registry and district tables.
 
 Individual commands save their own changes. They do not provide the whole-run
 protection of `run_pipeline.py`.
@@ -435,12 +445,13 @@ protection of `run_pipeline.py`.
 | `data/translation.log` | Translation progress and errors. |
 | `data/translation-cache.json` | Previously translated text, indexed by a hash of the source text. |
 | `data/translation-model/` | The downloaded offline translation model. |
+| `data/territorial_statistics/runs/` | Raw NSI workbooks, download receipts, summaries and logs for standalone district refreshes. |
 
 Shared-database checks also write `shared_database.log` beside the file being
 processed. During a full run, that is inside the run folder.
 
 The Python folders keep each part separate: `eumis/`, `commercial_registry/`,
-`employment_registry/`, `shared_database/` and `translation/`.
+`employment_registry/`, `territorial_statistics/`, `shared_database/` and `translation/`.
 The `schema.sql` files define the tables and their rules; Python reads them when
 needed. You do not have to run these files manually. The small `__init__.py` and
 `__main__.py` files let each folder run with `python3 -m ...`.
@@ -461,7 +472,9 @@ computer's trusted certificates with IT. The downloader uses the operating
 system's certificate store and keeps HTTPS verification enabled.
 
 Temporary website failures are retried within the downloader's limits. A failed
-or incomplete response stops the run; it is not silently replaced with old data.
+or incomplete response stops the run. The NSI-only exception is a download outage
+on a normal update with an existing validated district series: that data is retained
+with an explicit warning. Malformed NSI data and failed first loads still stop the run.
 If Windows prevents a database file from being replaced, close any viewer that
 has it open and try again. The workflow has been exercised on macOS; native
 Windows and Linux runs have not yet been verified.
@@ -475,11 +488,13 @@ python3 -m unittest discover -s commercial_registry/tests -v
 python3 -m unittest discover -s employment_registry/tests -v
 python3 -m unittest discover -s shared_database/tests -v
 python3 -m unittest discover -s translation/tests -v
+python3 -m unittest discover -s territorial_statistics/tests -v
 ```
 
 Source documentation:
 
 - [UMIS Open Data API](https://2020.eufunds.bg/swagger/index.html#/OpenDataApi/OpenDataApi_GetData)
+- [NSI monthly district employment](https://www.nsi.bg/en/statistical-data/180/571)
 - [Programme priority axes](https://2020.eufunds.bg/en/8010862/0/PriorityLines)
 - [Commercial Registry — GetActualStateV3](https://info-regix.egov.bg/public/administrations/AV/registries/operations/TechnoLogica.RegiX.AVTRAdapter.APIService.ITRAPI/GetActualStateV3)
 - [Employment Registry — GetEmploymentContracts](https://info-regix.egov.bg/public/administrations/NRA/registries/operations/TechnoLogica.RegiX.NRAEmploymentContractsAdapter.APIService.INRAEmploymentContractsAPI/GetEmploymentContracts)

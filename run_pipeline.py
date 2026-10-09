@@ -23,7 +23,7 @@ def fingerprint(path):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Update the shared database, with English translation enabled by default. Registry data remains synthetic.')
+    parser = argparse.ArgumentParser(description='Update the shared database, including official NSI district employment, with English translation enabled by default. Entity registry data remains synthetic.')
     source_mode = parser.add_mutually_exclusive_group()
     source_mode.add_argument('--skip-umis', action='store_true',
                         help='Use the UMIS data already in combined.sqlite and update the registries')
@@ -45,7 +45,10 @@ def main(argv=None):
         ('Update shared database', 'shared_database', '--database', str(candidate)),
         ('Refresh commercial profiles', 'commercial_registry', '--umis-db', str(candidate), '--database', str(candidate), '--mode', 'synthetic'),
         ('Update employment history', 'employment_registry', '--umis-db', str(candidate), '--database', str(candidate), '--mode', 'synthetic'),
+        ('Refresh NSI district employment', 'territorial_statistics', '--database', str(candidate), '--archive-dir', str(staging/'territorial_statistics')),
     ]
+    if not args.fresh:
+        steps[-1] = (*steps[-1], '--allow-cached')
     if not args.skip_translation:
         steps.append(('Translate database into English', 'translation', '--database', str(candidate)))
     if not args.skip_umis:
@@ -77,10 +80,15 @@ def main(argv=None):
             finally:
                 source.close()
                 target.close()
+        used_cached_districts = False
         for number, (label, module, *options) in enumerate(steps, 1):
             print(f'\n[{number}/{len(steps)}] {label}', flush=True)
             logger.info('START step=%s', module)
             result = subprocess.run([sys.executable, '-m', module, *options], cwd=ROOT)
+            if module == 'territorial_statistics' and result.returncode == 2:
+                used_cached_districts = True
+                logger.warning('NSI download unavailable; retained validated saved district observations. See %s', staging/'territorial_statistics/summary.json')
+                continue
             if result.returncode:
                 logger.error('FAILED step=%s exit_code=%s; previous shared file preserved', module, result.returncode)
                 print(f'\nStopped: {label} failed. The previous shared database is unchanged.', flush=True)
@@ -98,6 +106,8 @@ def main(argv=None):
         os.replace(candidate, output)
         logger.info('SUCCESS published database=%s', output)
         print(f'\nReady: {output}', flush=True)
+        if used_cached_districts:
+            print('WARNING: NSI district figures were retained from the previous successful import; this run did not refresh them.', flush=True)
         return 0
     except KeyboardInterrupt:
         logger.warning('INTERRUPTED; previous shared file preserved')
