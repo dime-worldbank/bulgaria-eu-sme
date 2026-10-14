@@ -88,6 +88,13 @@ def run(args, source=None):
                'raw_responses_retained': False, 'refresh_existing': args.refresh}
     with run_log(database, 'employment_registry', details) as (manifest, log):
         entities = read_entities(args.umis_db)
+        with sqlite3.connect(args.umis_db.resolve().as_uri() + '?mode=ro', uri=True) as classification:
+            public = {r[0] for r in classification.execute("SELECT entity_id FROM entities WHERE company_legal_status='Public'")}
+            unknown = classification.execute('SELECT COUNT(*) FROM entities WHERE company_legal_status IS NULL').fetchone()[0]
+        manifest['excluded_public_entities'] = len(public)
+        manifest['unknown_legal_status_entities_retained'] = unknown
+        manifest['population_rule'] = 'Exclude only official UMIS Public entities; retain Private and unknown status.'
+        entities = [entity for entity in entities if entity[0] not in public]
         starts = observation_starts(args.umis_db)
         entity_ids = {entity_id for entity_id, _, _ in entities}
         if not starts.keys() <= entity_ids:
@@ -121,7 +128,8 @@ def run(args, source=None):
         totals = Counter()
         with transaction(database, Path(__file__).with_name('schema.sql')) as db:
             # Power BI can read this view without expanding the stored five-table model.
-            db.execute(f'CREATE VIEW IF NOT EXISTS entity_projects AS {PROJECT_LINKS_SQL}')
+            db.execute('DROP VIEW IF EXISTS entity_projects')
+            db.execute(f'CREATE VIEW entity_projects AS {PROJECT_LINKS_SQL}')
             manifest['entity_project_links'] = db.execute('SELECT count(*) FROM entity_projects').fetchone()[0]
             # Remove rows before the observation window in the same transaction as new rows.
             # Even a single-month run enforces the observation window across saved history.

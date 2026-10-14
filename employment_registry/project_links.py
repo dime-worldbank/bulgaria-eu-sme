@@ -1,7 +1,7 @@
 """Project links for every organisation listed in UMIS."""
 
 # UNION keeps each entity-project pair once, even across several roles or contracts.
-PROJECT_LINKS_SQL = """
+ALL_PROJECT_LINKS_SQL = """
     SELECT beneficiary_entity_id AS entity_id, project_id
     FROM projects
     WHERE beneficiary_entity_id IS NOT NULL
@@ -25,4 +25,12 @@ PROJECT_LINKS_SQL = """
          json_each(contract.subcontract_entities) AS subcontractor
     WHERE contract.project_id IS NOT NULL
       AND json_extract(subcontractor.value, '$.entityId') IS NOT NULL
+"""
+
+# Keep unknown status; exclude only entities officially classified as Public.
+PROJECT_LINKS_SQL = f"""
+    SELECT link.entity_id, link.project_id
+    FROM ({ALL_PROJECT_LINKS_SQL}) AS link
+    JOIN entities AS entity ON entity.entity_id = link.entity_id
+    WHERE COALESCE(entity.company_legal_status, '') <> 'Public'
 """

@@ -125,3 +125,17 @@ into historical months.
 
 Tests: `python3 -m unittest discover -s employment_registry/tests -v`.
 See the [main README](../README.md) for setup and the complete workflow.
+
+
+## Public-entity exclusion
+
+The official `entities.company_legal_status` field is imported from UMIS
+beneficiary exports. `Public` entities are excluded from employment processing,
+from retained employment history, and from `entity_projects` in every role.
+Their source entities, projects and commercial profiles remain in the database.
+`Private` and NULL (unknown) remain eligible; status is not assumed for partners
+or suppliers absent from beneficiary classifications. Counts are recorded in each
+employment run receipt. Reclassification to Public removes earlier snapshots on
+the next update, in the same transaction; a failed update rolls back the removal.
+Power BI entity counts based directly on `entities` also need the non-Public page
+filter. Counts based on `entity_projects` already use the filtered population.

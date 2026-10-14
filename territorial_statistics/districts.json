@@ -19,7 +19,7 @@
   {"code":"SLV","name":"Sliven","source_name":"Sliven","aliases":["Сливен"]},
   {"code":"SML","name":"Smolyan","source_name":"Smolyan","aliases":["Смолян"]},
   {"code":"SOF","name":"Sofia City","source_name":"Sofia cap.","aliases":["София-Град","София (столица)","Sofia (stolitsa)","Sofia-grad"]},
-  {"code":"SFO","name":"Sofia-Oblast","source_name":"Sofia","aliases":["София","Софийска","Sofia district","Sofia oblast"]},
+  {"code":"SFO","name":"Sofia-Oblast","source_name":"Sofia","aliases":["София","Софийска","София-Област","Sofia district","Sofia oblast"]},
   {"code":"SZR","name":"Stara Zagora","source_name":"Stara Zagora","aliases":["Стара Загора"]},
   {"code":"TGV","name":"Targovishte","source_name":"Targovishte","aliases":["Търговище"]},
   {"code":"VAR","name":"Varna","source_name":"Varna","aliases":["Варна"]},

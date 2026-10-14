@@ -9,13 +9,14 @@ from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 
 from .source import Client, DataError, xml_root
+from .legal_status import parse_statuses
 
 LOG = logging.getLogger("eumis")
 BASE = "https://2020.eufunds.bg"
-PROGRAMME_ID = 8010862
-PROGRAMME_NAME = "Development of Regions Programme 2021-2027"
+PROGRAMME_ID = 8010785
+PROGRAMME_NAME = 'Programme "Competitiveness and Innovation in Enterprises" 2021-2027'
 # Recognise project identifiers belonging to the selected programme.
-PROJECT_ID = re.compile(r"BG16FFPR003-\d+\.\d+-\d+(?:-C\d+)?")
+PROJECT_ID = re.compile(r"BG16RFPR001-\d+\.\d+-\d+(?:-C\d+)?")
 
 
 @dataclass
@@ -79,8 +80,14 @@ def discover_axes(body: bytes) -> list[dict]:
             # The axis name is in the preceding row; its project filter is in a link.
             cells = list(previous.find_all("td")) if previous else []
             links = list(row.find_all("a"))
-            if not cells or not links:
-                raise DataError("Priority page structure changed: missing axis label or link")
+            if not cells:
+                raise DataError("Priority page structure changed: missing axis label")
+            if not links and row.text().strip() == "There are no procedures by this Priority Axis":
+                axes[section] = {"id": section, "name": cells[0].text(), "token": None}
+                previous = row
+                continue
+            if not links:
+                raise DataError("Priority page structure changed: missing axis link")
             href = links[0].attrs.get("href", "")
             query = parse_qs(urlsplit(href).query)
             token = query.get("Prior", query.get("prior", []))
@@ -148,12 +155,21 @@ def fetch_priorities(client: Client) -> dict:
     source = f"{BASE}/en/{PROGRAMME_ID}/0/PriorityLines"
     axes = discover_axes(client.get(source, "priority-lines.html", "text/html"))
     projects = {}
+    statuses = {}
     for axis in axes:
+        if axis["token"] is None:
+            axis.update({"source_url": source, "project_count": 0})
+            LOG.info("AXIS name=%s projects=0; portal confirms no procedures", axis["name"])
+            continue
         search = f"{BASE}/en/{PROGRAMME_ID}/0/Project/Search?" + urlencode({"Prior": axis["token"], "showRes": "True"})
         page = client.get(search, f"axis-{axis['id']}-search.html", "text/html")
         url, expected = export_link(page, axis["token"])
         body = client.get(url, f"axis-{axis['id']}.xml", "application/xml")
         ids = parse_membership(body, axis["name"])
+        for key, value in parse_statuses(body).items():
+            if key in statuses and statuses[key] != value:
+                raise DataError(f'Conflicting legal status across priority exports for {key}')
+            statuses[key] = value
         if len(ids) != expected:
             raise DataError(f"Axis {axis['name']}: export has {len(ids)} projects, search reports {expected}")
         LOG.info("AXIS name=%s projects=%s", axis["name"], len(ids))
@@ -161,7 +177,7 @@ def fetch_priorities(client: Client) -> dict:
         # Keep every confirmed axis because a project can belong to more than one.
         for project_id in ids:
             projects.setdefault(project_id, []).append(axis["name"])
-    return {"programme_id": PROGRAMME_ID, "source_url": source, "axes": axes, "projects": projects}
+    return {"programme_id": PROGRAMME_ID, "source_url": source, "axes": axes, "projects": projects, "beneficiary_legal_status": statuses}
 
 
 # Check the programme and lookup format before using the axis mapping.

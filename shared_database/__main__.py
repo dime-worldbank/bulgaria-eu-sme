@@ -101,6 +101,13 @@ def refresh(source, output, commercial=None, employment=None):
                 db.execute(schema[0])
             expected = incoming.execute(f'PRAGMA table_info({table})').fetchall()
             actual = db.execute(f'PRAGMA table_info({table})').fetchall()
+            additions = expected[len(actual):]
+            if (table == 'entities' and additions and expected[:len(actual)] == actual
+                    and all(column[1] in ('company_legal_status', 'company_legal_status_review')
+                            and column[2] == 'TEXT' for column in additions)):
+                for column in additions:
+                    db.execute(f'ALTER TABLE entities ADD COLUMN {column[1]} TEXT')
+                actual = db.execute('PRAGMA table_info(entities)').fetchall()
             if actual != expected:
                 raise ValueError(f'The {table} schema changed; review it before refreshing.')
         if incoming.execute('SELECT count(*) FROM entities').fetchone()[0] == 0:

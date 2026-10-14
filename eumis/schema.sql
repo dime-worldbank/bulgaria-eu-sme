@@ -9,7 +9,9 @@ CREATE TABLE entities (
     entity_zip_code TEXT,
     entity_city TEXT,
     entity_municipality TEXT,
-    entity_district TEXT
+    entity_district TEXT,
+    company_legal_status TEXT,
+    company_legal_status_review TEXT
 ) STRICT;
 
 CREATE TABLE projects (

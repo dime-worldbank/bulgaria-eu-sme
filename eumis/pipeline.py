@@ -21,6 +21,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from . import __version__
+from .legal_status import entity_statuses
 from .priorities import BASE, PROGRAMME_ID, PROGRAMME_NAME, PROJECT_ID, fetch_priorities, validate_mapping
 from .source import Client, DataError, archive, dumps, parse_data, read_file, utc_now
 
@@ -102,13 +103,13 @@ def unique(rows, key):
 
 
 # Validate the relationships and load all three tables into a new database.
-def build_database(data: dict, mapping: dict, path: Path, require_priorities=False) -> dict:
+def build_database(data: dict, mapping: dict, path: Path, require_priorities=False, legal_statuses=None) -> dict:
     entities = unique(data["entities"], "entityId")
     projects = unique(data["projects"], "id")
     if not projects:
         raise DataError("The programme response is empty; refusing to replace the database")
     if any(not PROJECT_ID.fullmatch(key) for key in projects):
-        raise DataError("Response contains project IDs outside Development of Regions 2021–2027")
+        raise DataError("Response contains project IDs outside Competitiveness and Innovation in Enterprises 2021–2027")
     # Collect the organisations used by projects and contracts for reference checks.
     beneficiaries, partners, references = set(), set(), set()
     for project in projects.values():
@@ -139,6 +140,9 @@ def build_database(data: dict, mapping: dict, path: Path, require_priorities=Fal
     stats = {"projects": len(projects), "entities": len(entities), "contract_records": len(data["contracts"]),
              "unmapped_priorities": len(missing_axes), "multiple_priorities": sum(len(mapping.get(p, [])) > 1 for p in projects),
              "beneficiary_and_partner_entities": len(beneficiaries & partners), "repeated_contract_ids": repeated}
+    statuses = entity_statuses(entities, projects, legal_statuses) if legal_statuses is not None else {}
+    stats['legal_status_counts'] = dict(Counter(statuses.get(key) or 'Unknown' for key in entities))
+    stats['legal_status_review_entities'] = sorted(key for key, value in statuses.items() if value is None)
     con = sqlite3.connect(path)
     try:
         con.executescript(Path(__file__).with_name("schema.sql").read_text())
@@ -153,6 +157,9 @@ def build_database(data: dict, mapping: dict, path: Path, require_priorities=Fal
                 tuple(text(row.get(k), k) for k in entity_fields)
                 for row in entities.values()
             ))
+            con.executemany('UPDATE entities SET company_legal_status=?, company_legal_status_review=? WHERE entity_id=?',
+                            [(status, 'Conflicting official statuses: Private, Public' if status is None else None, entity)
+                             for entity, status in statuses.items()])
             # Prepare each project in table-column order, including its verified axes.
             def project_rows():
                 for key, row in projects.items():
@@ -286,13 +293,15 @@ def run_locked(args, output: Path) -> Path:
         else:
             mapping_document = fetch_priorities(client)
         mapping = validate_mapping(mapping_document)
+        if 'beneficiary_legal_status' not in mapping_document:
+            raise DataError('Priority mapping predates official legal status; download fresh UMIS exports')
         (directory / "priority-map.json").write_text(dumps(mapping_document), encoding="utf-8")
         manifest["priority_mapping_sha256"] = hashlib.sha256(dumps(mapping_document).encode()).hexdigest()
         # Build a separate file so an incomplete run cannot overwrite the current database.
         fd, name = tempfile.mkstemp(prefix=".regions-", suffix=".sqlite", dir=output)
         os.close(fd)
         temporary = Path(name)
-        manifest["counts"] = build_database(data, mapping, temporary, args.require_priorities)
+        manifest["counts"] = build_database(data, mapping, temporary, args.require_priorities, mapping_document.get("beneficiary_legal_status"))
         # Record a fingerprint of the checked database for later verification.
         with temporary.open("rb") as database_file:
             manifest["database_sha256"] = hashlib.file_digest(database_file, "sha256").hexdigest()
@@ -327,7 +336,7 @@ def run_locked(args, output: Path) -> Path:
 
 # Read command options, start the run and report success or failure.
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Build the Development of Regions 2021–2027 SQLite dataset.")
+    parser = argparse.ArgumentParser(description="Build the Competitiveness and Innovation in Enterprises 2021–2027 SQLite dataset.")
     parser.add_argument("--output", type=Path, default=ROOT / "data")
     parser.add_argument("--input", type=Path, help="Replay a saved Open Data JSON/XML response (.gz accepted)")
     parser.add_argument("--source-url", help="Provenance URL for a manually downloaded input")

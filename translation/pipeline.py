@@ -23,12 +23,21 @@ JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 GLOSSARY = {
     'ЕФРР': 'ERDF', 'ФСП': 'JTF',
     'гр.София': 'Sofia', 'гр. София': 'Sofia', 'София': 'Sofia',
+    'София-Област': 'Sofia-Oblast',
     'София-Град': 'Sofia City', 'Столична': 'Sofia Municipality',
     'В изпълнение (от дата на стартиране)': 'In progress (from the start date)',
     'В изпълнение (временно спрян)': 'In progress (temporarily suspended)',
     'Приключен (към датата на приключване)': 'Completed (as of the completion date)',
     'Прекратен (към дата на прекратяване)': 'Terminated (as of the termination date)',
 }
+
+
+# Official district names must not be translated as ordinary words (e.g. Shumen).
+from territorial_statistics.geography import DISTRICTS, BY_CODE, district_code
+for district in DISTRICTS:
+    for alias in district['aliases']:
+        if CYRILLIC.search(alias):
+            GLOSSARY.setdefault(alias, district['name'])
 
 
 def text_parts(value, column):
@@ -43,6 +52,10 @@ def text_parts(value, column):
 
 def replace_text(value, column, translations):
     if column not in JSON_FIELDS:
+        if column == 'entity_district' and isinstance(value, str) and CYRILLIC.search(value):
+            code = district_code(value)
+            if code:
+                return BY_CODE[code]['name']
         return translations.get(value, value)
     if value is None:
         return None

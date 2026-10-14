@@ -1,12 +1,30 @@
 # Bulgaria EU funds database
 
 This project brings together information about organisations involved in the
-**Development of Regions Programme 2021–2027** in Bulgaria (programme `8010862`).
+**Programme "Competitiveness and Innovation in Enterprises" 2021–2027** in Bulgaria (programme `8010785`).
 It is part of the Bulgaria data case study for the DG REGIO partnership.
+UMIS requests programme `8010785` and accepts project IDs starting with
+`BG16RFPR001`. The full programme is imported, including technical assistance
+and financial instruments; this is not an SME-only extract. The validated October
+2026 extract reports ERDF for all projects, so an ERDF/JTF split has no JTF category.
+Empty priority axes are accepted only when the official portal explicitly states
+that they contain no procedures.
 
 The output is one file: **`data/combined.sqlite`**. It contains the projects,
 organisations, contracts, company profiles, entity employment and official district employment figures.
 Readable text is translated into English by default; translation can be skipped.
+
+Employment tracking excludes entities with official UMIS
+`entities.company_legal_status = 'Public'`, including their historical snapshots
+and all participation roles in `entity_projects`. Private and unknown-status
+entities remain included. The full projects, entities and commercial-profile
+portfolio is retained. Status is imported from the beneficiary classification in
+UMIS project XML exports, verified against project ID and UIC; it is not inferred
+from names or synthetic registry fields. Non-beneficiary participants may have
+unknown status. Conflicting Public/Private records are retained as unknown and
+flagged in `company_legal_status_review` for review. In Power BI, refresh the entities table and filter employment-page
+entity counts to exclude Public as well; programme-wide portfolio counts remain
+unchanged.
 
 **The UMIS data is real. The registry connections are still being developed.**
 Company profiles reuse names and locations from UMIS and fill missing fields with
@@ -50,7 +68,10 @@ To rebuild everything as on a first run:
 python3 run_pipeline.py --fresh
 ```
 
-This downloads UMIS again and creates all six tables from scratch. Commercial
+This downloads UMIS again and creates the database from scratch. If a shared
+database already exists, it is backed up under `data/backups/` first.
+Normal updates and `--skip-umis` refuse a saved database from another programme;
+use `--fresh` for the initial switch to programme `8010785`. Commercial
 profiles and synthetic employment history within each entity's observation window are regenerated;
 saved registry history is not reused. The current database is replaced only after
 every step succeeds, so you do not need to delete the `data` folder. This option
@@ -495,7 +516,7 @@ Source documentation:
 
 - [UMIS Open Data API](https://2020.eufunds.bg/swagger/index.html#/OpenDataApi/OpenDataApi_GetData)
 - [NSI monthly district employment](https://www.nsi.bg/en/statistical-data/180/571)
-- [Programme priority axes](https://2020.eufunds.bg/en/8010862/0/PriorityLines)
+- [Programme priority axes](https://2020.eufunds.bg/en/8010785/0/PriorityLines)
 - [Commercial Registry — GetActualStateV3](https://info-regix.egov.bg/public/administrations/AV/registries/operations/TechnoLogica.RegiX.AVTRAdapter.APIService.ITRAPI/GetActualStateV3)
 - [Employment Registry — GetEmploymentContracts](https://info-regix.egov.bg/public/administrations/NRA/registries/operations/TechnoLogica.RegiX.NRAEmploymentContractsAdapter.APIService.INRAEmploymentContractsAPI/GetEmploymentContracts)
 

@@ -12,6 +12,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from eumis.priorities import PROJECT_ID, PROGRAMME_NAME
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -20,6 +22,27 @@ def fingerprint(path):
         return None
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def check_programme(path):
+    """Never reuse registry history from another programme."""
+    if not path.exists():
+        return
+    with sqlite3.connect(path.resolve().as_uri()+'?mode=ro', uri=True) as db:
+        ids = [row[0] for row in db.execute('SELECT project_id FROM projects')]
+    if not ids or any(not PROJECT_ID.fullmatch(value) for value in ids):
+        raise ValueError(f'The saved database is not for {PROGRAMME_NAME}. Run with --fresh to switch programmes without retaining old registry history.')
+
+
+def backup_database(source, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    incoming = sqlite3.connect(source.resolve().as_uri()+'?mode=ro', uri=True)
+    target = sqlite3.connect(destination)
+    try:
+        incoming.backup(target)
+    finally:
+        target.close()
+        incoming.close()
 
 
 def main(argv=None):
@@ -37,6 +60,12 @@ def main(argv=None):
     if args.skip_umis and not output.exists():
         print('Run the full pipeline once before using --skip-umis.', flush=True)
         return 1
+    if not args.fresh:
+        try:
+            check_programme(output)
+        except (ValueError, sqlite3.Error) as exc:
+            print(f'Pipeline stopped: {exc}', flush=True)
+            return 1
     run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex[:8]
     staging = data/'runs'/('update-'+run_id)
     staging.mkdir(parents=True)
@@ -71,6 +100,11 @@ def main(argv=None):
         if args.skip_translation:
             logger.info('SKIPPED step=translation; requested by --skip-translation')
         original_hash = fingerprint(output)
+        if args.fresh and output.exists():
+            backup = data/'backups'/f'combined-before-fresh-{run_id}.sqlite'
+            backup_database(output, backup)
+            logger.info('BACKUP database=%s', backup)
+            print(f'Previous database backed up: {backup}', flush=True)
         if output.exists() and not args.fresh:
             # Start with the saved history, while leaving the published file available.
             source = sqlite3.connect(output.resolve().as_uri()+'?mode=ro', uri=True)
@@ -94,6 +128,10 @@ def main(argv=None):
                 print(f'\nStopped: {label} failed. The previous shared database is unchanged.', flush=True)
                 return result.returncode if result.returncode > 0 else 1
             logger.info('SUCCESS step=%s', module)
+        # Refresh geography aliases after translation changes district labels.
+        from territorial_statistics.geography import create_mapping_view
+        with sqlite3.connect(candidate) as db:
+            create_mapping_view(db)
         # Do not overwrite edits made to the published file while this run was working.
         if fingerprint(output) != original_hash:
             raise ValueError('The shared database changed during this run. Run again after other writers finish.')
