@@ -22,9 +22,9 @@ portfolio is retained. Status is imported from the beneficiary classification in
 UMIS project XML exports, verified against project ID and UIC; it is not inferred
 from names or synthetic registry fields. Non-beneficiary participants may have
 unknown status. Conflicting Public/Private records are retained as unknown and
-flagged in `company_legal_status_review` for review. In Power BI, refresh the entities table and filter employment-page
-entity counts to exclude Public as well; programme-wide portfolio counts remain
-unchanged.
+flagged in `company_legal_status_review` for review. See
+[the population rules](#official-legal-status-and-employment-population) and
+[the Power BI instructions](#connecting-eligible-entities-to-funding-in-power-bi).
 
 **The UMIS data is real. The registry connections are still being developed.**
 Company profiles reuse names and locations from UMIS and fill missing fields with
@@ -36,9 +36,9 @@ The four data pipelines have separate folders and share the same database:
 
 | Pipeline | Folder | What it adds | Current source |
 | --- | --- | --- | --- |
-| UMIS | `eumis/` | Projects, organisations, contracts and priority axes. | Live public data. |
+| UMIS | `eumis/` | Projects, organisations, contracts, priority axes and official beneficiary legal status. | Live public data. |
 | Commercial Registry | `commercial_registry/` | A company profile for each organisation. | Known UMIS details, with synthetic values for missing company information. |
-| Employment Registry | `employment_registry/` | Monthly employee and contract counts for each organisation. | Synthetic records, summarised before saving. |
+| Employment Registry | `employment_registry/` | Monthly employee and contract counts for eligible non-Public entities. | Synthetic records, summarised before saving. |
 | Territorial statistics | `territorial_statistics/` | Month-end employment for all 28 districts. | Official NSI time-series workbook. |
 
 Jump to the [Commercial Registry](#commercial-registry) or
@@ -95,7 +95,10 @@ To keep the UMIS data already in the database and update the other parts:
 python3 run_pipeline.py --skip-umis
 ```
 
-This option needs a database from a previous full run. Both options can be combined:
+This option needs a database from a previous full run with the official legal-status
+columns. It reuses saved classifications; it does not download new Public/Private
+statuses. After upgrading from an older database, run the full command once first.
+Both skip options can be combined:
 
 ```sh
 python3 run_pipeline.py --skip-umis --skip-translation
@@ -139,10 +142,10 @@ repository and `requirements.txt`, rather than copying the `.venv` folder.
 
 ## What happens during a run?
 
-1. **UMIS downloads the programme data** and finds the priority axes for each project.
-2. **The shared database is updated**, keeping the existing employment history.
+1. **UMIS downloads the programme data**, matches priority axes and imports official beneficiary legal status from the project XML exports.
+2. **The shared database is updated**, preserving source organisations and saved registry history until the employment population rules are applied.
 3. **Commercial profiles are refreshed**, using available UMIS details first.
-4. **Missing employment months are added**, starting six months before each entity's earliest linked project, across all roles (January 2023 at the earliest). Rows outside these windows are removed.
+4. **Employment rules are applied**: confirmed Public entities are excluded and their historical snapshots are removed. Missing months are added for eligible entities, starting six months before their earliest linked project across all roles (January 2023 at the earliest). Rows outside eligible observation windows are removed.
 5. **Official NSI district employment is refreshed**, including revisions to published history.
 6. **Readable text is translated into English**, unless `--skip-translation` is set.
 
@@ -166,11 +169,11 @@ run, the runner stops rather than overwriting those changes.
 
 | Table | What it contains |
 | --- | --- |
-| `entities` | Organisations identified in UMIS, including those seen in earlier extracts. |
+| `entities` | The full UMIS organisation catalogue, including official `company_legal_status` and `company_legal_status_review` fields. Public entities remain here. |
 | `projects` | Programme projects, their beneficiaries, funding and priority axes. |
 | `contract_records` | The contract records reported by UMIS. |
 | `commercial_profiles` | One current profile per organisation, including its name, address, legal form, activity and capital. |
-| `employment_snapshots` | One employment summary per organisation and completed month. |
+| `employment_snapshots` | Synthetic monthly summaries for eligible entities with an observation window; no confirmed Public entities. |
 | `district_employment` | Official NSI employment per district and published month-end; separate from entity snapshots. |
 
 `entity_id` connects each organisation to its commercial profile and employment
@@ -204,6 +207,38 @@ project ID. The result is stored in `projects.priority_axes`.
 A project can belong to more than one axis, so this column contains a list.
 The main command requires every project to have a match before publishing the
 new database.
+
+### Official legal status and employment population
+
+The UMIS project XML exports provide the beneficiary's **Company legal status**.
+The importer checks the project ID and beneficiary UIC/EIK against the API before
+assigning that status to `entities`. It does not infer status from an organisation
+name, legal form, ownership suffix or synthetic company profile.
+
+| Official classification | Stored `company_legal_status` | Employment treatment |
+| --- | --- | --- |
+| Consistently Public | `Public` | Excluded from all employment months and all roles in `entity_projects`. |
+| Consistently Private | `Private` | Eligible, subject to an observation window and identifier availability. |
+| Missing or unverified classification | `NULL` | Retained as unknown; not assumed to be Private. |
+| Conflicting Public/Private records for the same entity | `NULL` | Retained as unknown and flagged in `company_legal_status_review`. |
+
+The export classifies beneficiaries. A partner, contractor or subcontractor that
+is also a classified beneficiary uses its known status in every role. Participants
+without a verified beneficiary classification remain unknown. An identifier
+mismatch stops the import rather than attaching a status to the wrong entity.
+
+On each successful employment update, existing snapshots for confirmed Public
+entities are removed, and new ones are not generated. The filtered
+`entity_projects` view also omits these entities. The full `entities`, `projects`,
+`contract_records` and `commercial_profiles` portfolio remains available. Unknown
+and conflicting-status entities remain eligible; their employment is still synthetic.
+
+At the verified 14 October 2026 update, six Public entities were excluded.
+There were 5,691 Private entities and 2,233 unknown-status entities, including
+Balkancar-Zarya AD (UIC `814191256`), retained with a conflict review flag.
+These are dated counts, not fixed thresholds used by the pipeline.
+
+The exclusion does not change the official NSI district population.
 
 ## Commercial Registry
 
@@ -261,14 +296,16 @@ for the selected API fields.
 
 ## Employment Registry
 
-This part tracks how employment changes over time for entities linked to UMIS projects,
-including beneficiaries, partners, contractors and subcontractors.
+This part tracks synthetic employment over time for eligible entities linked to
+UMIS projects, including beneficiaries, partners, contractors and subcontractors.
+Confirmed Public entities are excluded; Private and unknown-status entities remain
+eligible. The official status rule applies across every participation role.
 It lives in `employment_registry/` and writes to `employment_snapshots` in
 `data/combined.sqlite`. Every row links back to `entities` through `entity_id`.
 
 ### How the monthly history works
 
-There is **one row per entity per completed month**, identified by `entity_id`
+There is **one row per tracked eligible entity per completed month**, identified by `entity_id`
 and `as_of_date`. The date is the last day of that month.
 
 Each entity's history starts six calendar months before its earliest linked project
@@ -280,8 +317,9 @@ roles or projects. History continues after project end.
 
 Later runs add newly completed months and fill gaps, while skipping successful
 rows already saved. Rows before the observation window are removed in the same
-transaction. If a later extract omits an entity's projects, its saved window and
-history are retained. New entities without a dated project link are reported in
+transaction. If a later extract omits an eligible entity's projects, its saved
+window and history are retained. This retention does not override the Public
+exclusion: a confirmed Public entity's saved history is removed. New entities without a dated project link are reported in
 the log; a start date is not invented for them.
 For example, a run in October 2026 includes September 2026; a run in November can
 add October without replacing September.
@@ -290,25 +328,43 @@ No monthly scheduler has been installed. Running the pipeline each month is enou
 to extend the history. The synthetic history does not establish that an organisation
 actually existed or employed people during those months.
 
-### Connecting every entity to funding in Power BI
+### Connecting eligible entities to funding in Power BI
 
 The employment pipeline creates a view called `entity_projects`. It has one unique
 `entity_id`–`project_id` pair for each beneficiary, partner, contractor or
-subcontractor link. It reads the existing tables without storing duplicate links.
-The view can be imported as another query in Power BI.
+subcontractor link **whose entity is not confirmed Public**. It reads the existing
+tables without storing duplicate links and is recreated when the employment
+module runs. The view can be imported as another query in Power BI.
 
-Connect `projects[project_id]` to `entity_projects[project_id]` and
-`entities[entity_id]` to `entity_projects[entity_id]`, both one-to-many with single
-direction from the parent. Keep existing relationships. Measures use the distinct
-IDs in this view to select employment records. The funding filter therefore
-selects all project participants rather than only beneficiaries. Refreshing the
-database does not update DAX measures that still select `beneficiary_entity_id`.
+Connect `projects[project_id]` to `entity_projects[project_id]` one-to-many,
+with single direction from projects. The entities-to-bridge relationship is also
+one-to-many. If the direct entities-to-projects beneficiary relationship is active,
+keep the entities-to-bridge relationship inactive to avoid competing filter paths.
+Employment measures activate that bridge relationship with `USERELATIONSHIP` and
+disable the direct beneficiary path with `CROSSFILTER(..., NONE)` when selecting
+participants across all roles. Preserve the report's existing relationship design.
 
-An entity connected to both funds can appear in both fund groups, but is counted
-once overall. A whole project's value must not be repeated and added once per
+Measures use distinct IDs from the filtered view to select employment records.
+The funding filter therefore selects eligible participants across all roles rather
+than only beneficiaries. Refreshing the database does not update DAX measures
+that still select `beneficiary_entity_id`.
+
+An eligible entity connected to several funding groups can appear in each group,
+but is counted once overall. The currently inspected programme extract contains
+ERDF projects only. A whole project's value must not be repeated and added once per
 participant. Project value per net additional employee is an association, not a
-verified cost of job creation. Public bodies are included unless deliberately
-filtered out. All entity employment figures are still synthetic.
+verified cost of job creation. Confirmed Public entities are already excluded
+from the employment snapshots and this view. All entity employment figures are
+still synthetic.
+
+After replacing the SQLite source file, refresh `entities`, `entity_projects`
+and `employment_snapshots` in Power BI. For employment-page entity counts that
+read `entities` directly, add `entities[company_legal_status]` to the page filters:
+keep **Private** and **(Blank)** selected and leave **Public** unchecked. Blank
+includes unclassified entities and the flagged conflict; selecting only Private
+would incorrectly exclude the unknown population. Keep programme-wide portfolio
+counts separate from this employment population filter. Refreshing SQLite does
+not edit the report's DAX or filters automatically.
 
 For contractors, project start is the agreed reference point; it need not match
 the beginning of their contract. Former participants retained only through saved
@@ -379,11 +435,37 @@ connection must return the employment state at each historical date; today's
 contracts cannot stand in for past months. More technical details are in the
 [employment module notes](employment_registry/README.md).
 
+## Official NSI district employment benchmark
+
+`territorial_statistics/` imports NSI month-end employee counts under labour
+contracts into `district_employment`. It reads all published history, including
+revisions, and keeps the official workbook, download timestamp, source URL and
+file hash. Months not yet published are not estimated or carried forward.
+
+The inspected series covers January 2019 to June 2026: 2,520 observations across
+28 districts. Those dates describe the inspected release; later updates may extend
+or revise it. The benchmark does not include all self-employed people and is not
+a municipality-level estimate. No `observation_status` column is stored.
+
+`entity_district_codes` supplies an explicit district join key without guessing
+from municipality names. Sofia City (`SOF`) and Sofia district (`SFO`) are distinct.
+Unknown entity districts retain a NULL key for review.
+
+For Power BI, use a shared Calendar and Districts dimension to filter both series.
+The NSI series describes the district-wide population and is not filtered by UMIS
+Public/Private status, funding source, project participation, synthetic activity
+or firm size. Compare the same districts and available months, remembering that
+entity employment is synthetic and the NSI benchmark is real. Differences do not
+establish a causal funding effect. See the [district import notes](territorial_statistics/README.md).
+
 ## A few details to keep in mind when analysing the data
 
 - Identifiers and postal codes are text, so leading zeros are preserved.
 - Amounts are stored as decimal text to retain their exact values. Use Python's
-  `Decimal` for exact calculations; converting to floating point can round them.
+  `Decimal` for exact calculations. For SQLite analysis, use
+  `SUM(CAST(total_value AS REAL))` or an analysis view; floating point can round
+  amounts. Permanently changing the source column type requires a pipeline schema
+  change. A separately edited analysis copy does not change the pipeline database.
 - The source can repeat `contract_id`. Each source row is retained under its own
   `record_id`, which is only meaningful within that extract.
 - An organisation can be a beneficiary in one project and a partner in another.
@@ -399,7 +481,9 @@ translation tables, extra language columns or a second database.
 
 Translation uses the **Argos Bulgarian-to-English 1.9 model**, running locally
 through CTranslate2 and SentencePiece. Database text stays on the computer, and
-no translation API key is needed. A small glossary keeps common labels consistent.
+no translation API key is needed. A glossary fixes common labels and known
+geographic names; district fields use canonical district labels to preserve NSI
+links. This avoids translating geographic names such as Shumen into ordinary words.
 Completed translations are reused when the same text appears again.
 
 IDs, codes, dates, amounts and counts stay unchanged. This means a source contract
@@ -462,7 +546,8 @@ protection of `run_pipeline.py`.
 | --- | --- |
 | `data/combined.sqlite` | The database to open for analysis. |
 | `data/update.log` | Start here to see which step succeeded or failed. |
-| `data/runs/` | Run folders with detailed logs, extraction summaries, source responses and priority mappings. |
+| `data/runs/` | Run folders with detailed logs, extraction summaries, source responses, priority mappings and official beneficiary legal-status records. |
+| `data/backups/` | Backups created before fresh rebuilds and the programme/population migrations. Normal updates do not automatically create a backup here. |
 | `data/translation.log` | Translation progress and errors. |
 | `data/translation-cache.json` | Previously translated text, indexed by a hash of the source text. |
 | `data/translation-model/` | The downloaded offline translation model. |
@@ -502,20 +587,22 @@ Windows and Linux runs have not yet been verified.
 
 ## Development checks and source documentation
 
-Run the checks without downloading live data:
+Check Python syntax without downloading data or changing the database:
 
 ```sh
-python3 -m unittest discover -s commercial_registry/tests -v
-python3 -m unittest discover -s employment_registry/tests -v
-python3 -m unittest discover -s shared_database/tests -v
-python3 -m unittest discover -s translation/tests -v
-python3 -m unittest discover -s territorial_statistics/tests -v
+python3 -m compileall -q eumis shared_database commercial_registry employment_registry territorial_statistics translation run_pipeline.py
 ```
+
+This checks syntax only, not import completeness, population counts or runtime
+behaviour. The current checkout contains no test directories, so the older
+`unittest discover -s .../tests` commands are not applicable. Successful pipeline
+runs perform their own source, integrity and foreign-key checks before publication.
 
 Source documentation:
 
 - [UMIS Open Data API](https://2020.eufunds.bg/swagger/index.html#/OpenDataApi/OpenDataApi_GetData)
 - [NSI monthly district employment](https://www.nsi.bg/en/statistical-data/180/571)
+- [Programme project list and official beneficiary classifications](https://2020.eufunds.bg/en/8010785/0/Project/Search?showRes=True)
 - [Programme priority axes](https://2020.eufunds.bg/en/8010785/0/PriorityLines)
 - [Commercial Registry — GetActualStateV3](https://info-regix.egov.bg/public/administrations/AV/registries/operations/TechnoLogica.RegiX.AVTRAdapter.APIService.ITRAPI/GetActualStateV3)
 - [Employment Registry — GetEmploymentContracts](https://info-regix.egov.bg/public/administrations/NRA/registries/operations/TechnoLogica.RegiX.NRAEmploymentContractsAdapter.APIService.INRAEmploymentContractsAPI/GetEmploymentContracts)

@@ -6,7 +6,25 @@ python3 -m employment_registry --mode synthetic
 
 Output: `data/combined.sqlite`, table `employment_snapshots`.
 Create it with the first full run: `python3 run_pipeline.py`.
-Each entity's history starts at the month-end six calendar months before its
+
+## Public-entity exclusion
+
+The official `entities.company_legal_status` field is imported from UMIS
+beneficiary exports. `Public` entities are excluded from employment processing,
+from retained employment history, and from `entity_projects` in every role.
+Their source entities, projects and commercial profiles remain in the database.
+`Private` and NULL (unknown) remain eligible; status is not assumed for partners
+or suppliers absent from beneficiary classifications. Conflicting Public/Private
+records are retained as NULL and flagged in `entities.company_legal_status_review`;
+they remain eligible. Counts are recorded in each
+employment run receipt. Reclassification to Public removes earlier snapshots on
+the next update, in the same transaction; a failed update rolls back the removal.
+Power BI entity counts based directly on `entities` also need the non-Public page
+filter. Counts based on `entity_projects` already use the filtered population.
+
+## Monthly observation window
+
+Each eligible entity's history starts at the month-end six calendar months before its
 earliest linked `projects.initial_date`. Links include beneficiaries, partners,
 contractors and subcontractors. For example, 19 July 2023 starts at 31 January
 2023; 13 February 2024 starts at 31 August 2023. January 2023 is the earliest
@@ -17,8 +35,9 @@ The primary key is `(entity_id, as_of_date)`.
 `entity_id` is a foreign key to `entities(entity_id)`; the shared refresh retains
 older parent entities so every historical snapshot stays linked. If an entity no
 longer has a dated project in the current extract, its saved observation window is
-retained and new months are added. A new entity without a dated project link has
-no reliable start date, so it is reported in the log and gets no invented history.
+retained and new months are added, unless the entity is confirmed Public. A new
+entity without a dated project link has no reliable start date, so it is reported
+in the log and gets no invented history.
 Current incomplete months are rejected. Successful existing rows are skipped
 unless `--refresh` is specified.
 
@@ -27,8 +46,8 @@ It also fills gaps, so missing a scheduled run does not break the synthetic hist
 No scheduler has been installed. Use `--month YYYY-MM` to process a particular
 month, or `--from-month YYYY-MM --through YYYY-MM` for a range.
 
-Every run removes saved rows before the entity's observation window. This cleanup
-covers the whole employment table even when `--month` is used. The log records
+Every run removes all saved Public-entity snapshots as well as rows outside
+eligible observation windows. This cleanup covers the whole employment table even when `--month` is used. The log records
 how many rows were removed. Valid existing rows keep their values unless
 `--refresh` is requested. Cleanup and new rows commit together; a failed run rolls
 both back.
@@ -37,12 +56,13 @@ both back.
 
 The pipeline also creates the SQLite view `entity_projects`, with two columns:
 `entity_id` and `project_id`. Each pair appears once, even if the entity has several
-contracts or roles in the project. The view reads the existing UMIS tables; it
-does not add a stored table or duplicate data. It updates automatically when those
+contracts or roles in the project. Confirmed Public entities are omitted in all
+roles; Private and unknown-status entities remain. The view reads the existing
+UMIS tables; it does not add a stored table or duplicate data. It updates automatically when those
 tables change.
 
-Use this view in Power BI to select all entities linked to ERDF, JTF or a project
-priority axis. The existing beneficiary-only measures must also be changed;
+Use this view in Power BI to select eligible entities linked to a funding source
+or priority axis. The current programme extract contains ERDF projects only. The existing beneficiary-only measures must also be changed;
 refreshing employment data alone does not change their selection logic. An entity
 linked to both funds can appear in both groups, but counts only once in an overall
 figure. Entities kept only through saved history have no current project link,
@@ -123,19 +143,6 @@ real service boundaries need verification. `DateTo` in the documentation alone d
 not guarantee that January 2023 history is available. Do not substitute today's terms
 into historical months.
 
-Tests: `python3 -m unittest discover -s employment_registry/tests -v`.
+Syntax check: `python3 -m compileall -q employment_registry`. The current checkout
+does not contain the former `employment_registry/tests` directory.
 See the [main README](../README.md) for setup and the complete workflow.
-
-
-## Public-entity exclusion
-
-The official `entities.company_legal_status` field is imported from UMIS
-beneficiary exports. `Public` entities are excluded from employment processing,
-from retained employment history, and from `entity_projects` in every role.
-Their source entities, projects and commercial profiles remain in the database.
-`Private` and NULL (unknown) remain eligible; status is not assumed for partners
-or suppliers absent from beneficiary classifications. Counts are recorded in each
-employment run receipt. Reclassification to Public removes earlier snapshots on
-the next update, in the same transaction; a failed update rolls back the removal.
-Power BI entity counts based directly on `entities` also need the non-Public page
-filter. Counts based on `entity_projects` already use the filtered population.

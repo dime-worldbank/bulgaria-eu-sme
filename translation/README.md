@@ -23,14 +23,18 @@ python3 -m translation
 
 The step replaces readable Bulgarian text in the existing columns of
 `data/combined.sqlite`. It adds no tables, columns, views or separate translated
-database. The five-table structure and foreign keys stay the same.
+database. The six-table structure and foreign keys stay the same.
 
 ## What changes
 
 Organisation names, addresses, municipalities, districts, project titles and
 descriptions, contract descriptions, statuses, funding labels and location text
 inside JSON are translated into English. Text already written in English stays
-unchanged. Common funding/status labels have fixed translations.
+unchanged. Common funding/status labels and known geographic names have fixed
+translations. District fields use canonical labels, preserving the distinction
+between Sofia City and Sofia district and avoiding mistranslations such as
+Shumen becoming "Noise". Official `company_legal_status` and its review flag are
+already English and are not machine-translated.
 
 Identifiers, registry numbers, contract codes, dates, monetary fields, employee
 counts and technical status values are never translated. A contract identifier may
@@ -73,7 +77,8 @@ all succeed. It refuses to overwrite a shared file changed by another writer whi
 the run was working. Temporary SQLite files are removed; logs and extraction
 archives remain.
 
-Tests: `python3 -m unittest discover -s translation/tests -v`.
+Syntax check: `python3 -m compileall -q translation`. The current checkout does not
+contain the former `translation/tests` directory.
 
 Model index: https://github.com/argosopentech/argospm-index
 Inference documentation: https://opennmt.net/CTranslate2/
