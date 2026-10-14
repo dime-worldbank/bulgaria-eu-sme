@@ -47,9 +47,9 @@ def create_registry(db, table):
             db.execute(statement)
 
     # Keep the shared upgrade command compatible with profiles created before activity text.
-    columns = {row[1] for row in db.execute(f'PRAGMA table_info({table})')}
-    if table == 'commercial_profiles' and 'subject_of_activity' not in columns:
-        db.execute('ALTER TABLE commercial_profiles ADD COLUMN subject_of_activity TEXT')
+    if table == 'commercial_profiles':
+        from commercial_registry.activity import backfill_activities
+        backfill_activities(db)
 
 
 def import_history(db, path, table):

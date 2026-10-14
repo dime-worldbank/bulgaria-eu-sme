@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Protocol
 
 from .runtime import RegistryError
+from .activity import activity_fields
 
 OPERATION = 'TechnoLogica.RegiX.AVTRAdapter.APIService.ITRAPI.GetActualStateV3'
 DOCUMENTATION = 'https://info-regix.egov.bg/public/administrations/AV/registries/operations/TechnoLogica.RegiX.AVTRAdapter.APIService.ITRAPI/GetActualStateV3'
@@ -38,13 +39,13 @@ class SyntheticSource:
         city = cities[number % len(cities)]
         # A separate hash gives each organisation a repeatable random activity.
         activity_number = int(hashlib.sha256(f'nace-rev2:{self.seed}:{identifier}'.encode()).hexdigest(), 16)
-        code, description = self.activities[activity_number % len(self.activities)]
+        code, _ = self.activities[activity_number % len(self.activities)]
         # The code and description are official; assigning them to this entity is fictional.
         return {'registry_identifier': identifier,
                 'registered_name': f'SYNTHETIC organisation {number % 1000000:06d}',
                 'legal_form': ('EOOD', 'OOD', 'EAD')[number % 3],
                 'economic_activity_code': code,
-                'subject_of_activity': description,
+                **activity_fields(code),
                 'registered_municipality': city,
                 'registered_address': f'SYNTHETIC address {number % 100 + 1}, {city}, Bulgaria',
                 # This is a fictional amount and currency, not an assumption about live RegiX data.

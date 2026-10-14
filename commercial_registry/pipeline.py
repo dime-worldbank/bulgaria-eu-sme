@@ -8,9 +8,10 @@ from collections import Counter
 from pathlib import Path
 
 from .runtime import ROOT, RegistryError, fingerprint, now, read_entities, run_log, save_row, transaction
+from .activity import HIERARCHY_FIELDS, activity_fields
 from .source import DOCUMENTATION, NACE_SOURCE, NACE_VERSION, LiveSource, SyntheticSource
 
-COLUMNS = ('registered_name', 'legal_form', 'economic_activity_code', 'subject_of_activity', 'registered_municipality', 'registered_address', 'capital_amount', 'capital_currency')
+COLUMNS = ('registered_name', 'legal_form', 'economic_activity_code', 'subject_of_activity', 'registered_municipality', 'registered_address', 'capital_amount', 'capital_currency', *HIERARCHY_FIELDS)
 
 
 def run(args, source=None):
@@ -19,8 +20,8 @@ def run(args, source=None):
     database = args.database.resolve()
     details = {'input_database': str(args.umis_db.resolve()), 'source_documentation': DOCUMENTATION,
                'activity_classification': NACE_VERSION, 'activity_source': NACE_SOURCE,
-               'activity_assignment': 'synthetic; subject_of_activity uses the official English class description',
-               'field_sources': 'UMIS name, municipality and address when populated; synthetic values for remaining fields'}
+               'activity_assignment': 'synthetic; subject_of_activity uses the official English section; full hierarchy retained',
+               'field_sources': 'UMIS name, municipality and address when populated; official NACE hierarchy with synthetic entity assignments; remaining profile values synthetic'}
     with run_log(database, 'commercial_registry', details) as (manifest, log):
         entities = read_entities(args.umis_db)
         manifest['input_sha256'] = fingerprint(args.umis_db)
@@ -39,6 +40,7 @@ def run(args, source=None):
                 if profile.get('registry_identifier') != key:
                     raise RegistryError('Commercial response does not match the requested organisation.')
                 row = {name: profile.get(name) for name in COLUMNS}
+                row.update(activity_fields(row["economic_activity_code"]))
                 if any(value is not None and not isinstance(value, str) for value in row.values()):
                     raise RegistryError('Commercial response has an invalid selected field.')
                 for name, value in zip(('registered_name', 'registered_municipality', 'registered_address'),

@@ -1,0 +1,616 @@
+economic_activity_code,nace_section_code,nace_section,nace_division_code,nace_division,nace_group_code,nace_group,nace_class
+01.11,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.1,Growing of non-perennial crops,"Growing of cereals (except rice), leguminous crops and oil seeds"
+01.12,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.1,Growing of non-perennial crops,Growing of rice
+01.13,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.1,Growing of non-perennial crops,"Growing of vegetables and melons, roots and tubers"
+01.14,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.1,Growing of non-perennial crops,Growing of sugar cane
+01.15,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.1,Growing of non-perennial crops,Growing of tobacco
+01.16,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.1,Growing of non-perennial crops,Growing of fibre crops
+01.19,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.1,Growing of non-perennial crops,Growing of other non-perennial crops
+01.21,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.2,Growing of perennial crops,Growing of grapes
+01.22,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.2,Growing of perennial crops,Growing of tropical and subtropical fruits
+01.23,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.2,Growing of perennial crops,Growing of citrus fruits
+01.24,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.2,Growing of perennial crops,Growing of pome fruits and stone fruits
+01.25,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.2,Growing of perennial crops,Growing of other tree and bush fruits and nuts
+01.26,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.2,Growing of perennial crops,Growing of oleaginous fruits
+01.27,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.2,Growing of perennial crops,Growing of beverage crops
+01.28,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.2,Growing of perennial crops,"Growing of spices, aromatic, drug and pharmaceutical crops"
+01.29,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.2,Growing of perennial crops,Growing of other perennial crops
+01.30,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.3,Plant propagation,Plant propagation
+01.41,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.4,Animal production,Raising of dairy cattle
+01.42,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.4,Animal production,Raising of other cattle and buffaloes
+01.43,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.4,Animal production,Raising of horses and other equines
+01.44,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.4,Animal production,Raising of camels and camelids
+01.45,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.4,Animal production,Raising of sheep and goats
+01.46,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.4,Animal production,Raising of swine/pigs
+01.47,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.4,Animal production,Raising of poultry
+01.49,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.4,Animal production,Raising of other animals
+01.50,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.5,Mixed farming,Mixed farming
+01.61,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.6,Support activities to agriculture and post-harvest crop activities,Support activities for crop production
+01.62,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.6,Support activities to agriculture and post-harvest crop activities,Support activities for animal production
+01.63,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.6,Support activities to agriculture and post-harvest crop activities,Post-harvest crop activities
+01.64,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.6,Support activities to agriculture and post-harvest crop activities,Seed processing for propagation
+01.70,A,"Agriculture, forestry and fishing",01,"Crop and animal production, hunting and related service activities",01.7,"Hunting, trapping and related service activities","Hunting, trapping and related service activities"
+02.10,A,"Agriculture, forestry and fishing",02,Forestry and logging,02.1,Silviculture and other forestry activities,Silviculture and other forestry activities
+02.20,A,"Agriculture, forestry and fishing",02,Forestry and logging,02.2,Logging,Logging
+02.30,A,"Agriculture, forestry and fishing",02,Forestry and logging,02.3,Gathering of wild growing non-wood products,Gathering of wild growing non-wood products
+02.40,A,"Agriculture, forestry and fishing",02,Forestry and logging,02.4,Support services to forestry,Support services to forestry
+03.11,A,"Agriculture, forestry and fishing",03,Fishing and aquaculture,03.1,Fishing,Marine fishing
+03.12,A,"Agriculture, forestry and fishing",03,Fishing and aquaculture,03.1,Fishing,Freshwater fishing
+03.21,A,"Agriculture, forestry and fishing",03,Fishing and aquaculture,03.2,Aquaculture,Marine aquaculture
+03.22,A,"Agriculture, forestry and fishing",03,Fishing and aquaculture,03.2,Aquaculture,Freshwater aquaculture
+05.10,B,Mining and quarrying,05,Mining of coal and lignite,05.1,Mining of hard coal,Mining of hard coal
+05.20,B,Mining and quarrying,05,Mining of coal and lignite,05.2,Mining of lignite,Mining of lignite
+06.10,B,Mining and quarrying,06,Extraction of crude petroleum and natural gas,06.1,Extraction of crude petroleum,Extraction of crude petroleum
+06.20,B,Mining and quarrying,06,Extraction of crude petroleum and natural gas,06.2,Extraction of natural gas,Extraction of natural gas
+07.10,B,Mining and quarrying,07,Mining of metal ores,07.1,Mining of iron ores,Mining of iron ores
+07.21,B,Mining and quarrying,07,Mining of metal ores,07.2,Mining of non-ferrous metal ores,Mining of uranium and thorium ores
+07.29,B,Mining and quarrying,07,Mining of metal ores,07.2,Mining of non-ferrous metal ores,Mining of other non-ferrous metal ores
+08.11,B,Mining and quarrying,08,Other mining and quarrying,08.1,"Quarrying of stone, sand and clay","Quarrying of ornamental and building stone, limestone, gypsum, chalk and slate"
+08.12,B,Mining and quarrying,08,Other mining and quarrying,08.1,"Quarrying of stone, sand and clay",Operation of gravel and sand pits; mining of clays and kaolin
+08.91,B,Mining and quarrying,08,Other mining and quarrying,08.9,Mining and quarrying n.e.c.,Mining of chemical and fertiliser minerals
+08.92,B,Mining and quarrying,08,Other mining and quarrying,08.9,Mining and quarrying n.e.c.,Extraction of peat
+08.93,B,Mining and quarrying,08,Other mining and quarrying,08.9,Mining and quarrying n.e.c.,Extraction of salt
+08.99,B,Mining and quarrying,08,Other mining and quarrying,08.9,Mining and quarrying n.e.c.,Other mining and quarrying n.e.c.
+09.10,B,Mining and quarrying,09,Mining support service activities,09.1,Support activities for petroleum and natural gas extraction,Support activities for petroleum and natural gas extraction
+09.90,B,Mining and quarrying,09,Mining support service activities,09.9,Support activities for other mining and quarrying,Support activities for other mining and quarrying
+10.11,C,Manufacturing,10,Manufacture of food products,10.1,Processing and preserving of meat and production of meat products,Processing and preserving of meat
+10.12,C,Manufacturing,10,Manufacture of food products,10.1,Processing and preserving of meat and production of meat products,Processing and preserving of poultry meat
+10.13,C,Manufacturing,10,Manufacture of food products,10.1,Processing and preserving of meat and production of meat products,Production of meat and poultry meat products
+10.20,C,Manufacturing,10,Manufacture of food products,10.2,"Processing and preserving of fish, crustaceans and molluscs","Processing and preserving of fish, crustaceans and molluscs"
+10.31,C,Manufacturing,10,Manufacture of food products,10.3,Processing and preserving of fruit and vegetables,Processing and preserving of potatoes
+10.32,C,Manufacturing,10,Manufacture of food products,10.3,Processing and preserving of fruit and vegetables,Manufacture of fruit and vegetable juice
+10.39,C,Manufacturing,10,Manufacture of food products,10.3,Processing and preserving of fruit and vegetables,Other processing and preserving of fruit and vegetables
+10.41,C,Manufacturing,10,Manufacture of food products,10.4,Manufacture of vegetable and animal oils and fats,Manufacture of oils and fats
+10.42,C,Manufacturing,10,Manufacture of food products,10.4,Manufacture of vegetable and animal oils and fats,Manufacture of margarine and similar edible fats
+10.51,C,Manufacturing,10,Manufacture of food products,10.5,Manufacture of dairy products,Operation of dairies and cheese making
+10.52,C,Manufacturing,10,Manufacture of food products,10.5,Manufacture of dairy products,Manufacture of ice cream
+10.61,C,Manufacturing,10,Manufacture of food products,10.6,"Manufacture of grain mill products, starches and starch products",Manufacture of grain mill products
+10.62,C,Manufacturing,10,Manufacture of food products,10.6,"Manufacture of grain mill products, starches and starch products",Manufacture of starches and starch products
+10.71,C,Manufacturing,10,Manufacture of food products,10.7,Manufacture of bakery and farinaceous products,Manufacture of bread; manufacture of fresh pastry goods and cakes
+10.72,C,Manufacturing,10,Manufacture of food products,10.7,Manufacture of bakery and farinaceous products,Manufacture of rusks and biscuits; manufacture of preserved pastry goods and cakes
+10.73,C,Manufacturing,10,Manufacture of food products,10.7,Manufacture of bakery and farinaceous products,"Manufacture of macaroni, noodles, couscous and similar farinaceous products"
+10.81,C,Manufacturing,10,Manufacture of food products,10.8,Manufacture of other food products,Manufacture of sugar
+10.82,C,Manufacturing,10,Manufacture of food products,10.8,Manufacture of other food products,"Manufacture of cocoa, chocolate and sugar confectionery"
+10.83,C,Manufacturing,10,Manufacture of food products,10.8,Manufacture of other food products,Processing of tea and coffee
+10.84,C,Manufacturing,10,Manufacture of food products,10.8,Manufacture of other food products,Manufacture of condiments and seasonings
+10.85,C,Manufacturing,10,Manufacture of food products,10.8,Manufacture of other food products,Manufacture of prepared meals and dishes
+10.86,C,Manufacturing,10,Manufacture of food products,10.8,Manufacture of other food products,Manufacture of homogenised food preparations and dietetic food
+10.89,C,Manufacturing,10,Manufacture of food products,10.8,Manufacture of other food products,Manufacture of other food products n.e.c.
+10.91,C,Manufacturing,10,Manufacture of food products,10.9,Manufacture of prepared animal feeds,Manufacture of prepared feeds for farm animals
+10.92,C,Manufacturing,10,Manufacture of food products,10.9,Manufacture of prepared animal feeds,Manufacture of prepared pet foods
+11.01,C,Manufacturing,11,Manufacture of beverages,11.0,Manufacture of beverages,"Distilling, rectifying and blending of spirits"
+11.02,C,Manufacturing,11,Manufacture of beverages,11.0,Manufacture of beverages,Manufacture of wine from grape
+11.03,C,Manufacturing,11,Manufacture of beverages,11.0,Manufacture of beverages,Manufacture of cider and other fruit wines
+11.04,C,Manufacturing,11,Manufacture of beverages,11.0,Manufacture of beverages,Manufacture of other non-distilled fermented beverages
+11.05,C,Manufacturing,11,Manufacture of beverages,11.0,Manufacture of beverages,Manufacture of beer
+11.06,C,Manufacturing,11,Manufacture of beverages,11.0,Manufacture of beverages,Manufacture of malt
+11.07,C,Manufacturing,11,Manufacture of beverages,11.0,Manufacture of beverages,Manufacture of soft drinks; production of mineral waters and other bottled waters
+12.00,C,Manufacturing,12,Manufacture of tobacco products,12.0,Manufacture of tobacco products,Manufacture of tobacco products
+13.10,C,Manufacturing,13,Manufacture of textiles,13.1,Preparation and spinning of textile fibres,Preparation and spinning of textile fibres
+13.20,C,Manufacturing,13,Manufacture of textiles,13.2,Weaving of textiles,Weaving of textiles
+13.30,C,Manufacturing,13,Manufacture of textiles,13.3,Finishing of textiles,Finishing of textiles
+13.91,C,Manufacturing,13,Manufacture of textiles,13.9,Manufacture of other textiles,Manufacture of knitted and crocheted fabrics
+13.92,C,Manufacturing,13,Manufacture of textiles,13.9,Manufacture of other textiles,"Manufacture of made-up textile articles, except apparel"
+13.93,C,Manufacturing,13,Manufacture of textiles,13.9,Manufacture of other textiles,Manufacture of carpets and rugs
+13.94,C,Manufacturing,13,Manufacture of textiles,13.9,Manufacture of other textiles,"Manufacture of cordage, rope, twine and netting"
+13.95,C,Manufacturing,13,Manufacture of textiles,13.9,Manufacture of other textiles,"Manufacture of non-wovens and articles made from non-wovens, except apparel"
+13.96,C,Manufacturing,13,Manufacture of textiles,13.9,Manufacture of other textiles,Manufacture of other technical and industrial textiles
+13.99,C,Manufacturing,13,Manufacture of textiles,13.9,Manufacture of other textiles,Manufacture of other textiles n.e.c.
+14.11,C,Manufacturing,14,Manufacture of wearing apparel,14.1,"Manufacture of wearing apparel, except fur apparel",Manufacture of leather clothes
+14.12,C,Manufacturing,14,Manufacture of wearing apparel,14.1,"Manufacture of wearing apparel, except fur apparel",Manufacture of workwear
+14.13,C,Manufacturing,14,Manufacture of wearing apparel,14.1,"Manufacture of wearing apparel, except fur apparel",Manufacture of other outerwear
+14.14,C,Manufacturing,14,Manufacture of wearing apparel,14.1,"Manufacture of wearing apparel, except fur apparel",Manufacture of underwear
+14.19,C,Manufacturing,14,Manufacture of wearing apparel,14.1,"Manufacture of wearing apparel, except fur apparel",Manufacture of other wearing apparel and accessories
+14.20,C,Manufacturing,14,Manufacture of wearing apparel,14.2,Manufacture of articles of fur,Manufacture of articles of fur
+14.31,C,Manufacturing,14,Manufacture of wearing apparel,14.3,Manufacture of knitted and crocheted apparel,Manufacture of knitted and crocheted hosiery
+14.39,C,Manufacturing,14,Manufacture of wearing apparel,14.3,Manufacture of knitted and crocheted apparel,Manufacture of other knitted and crocheted apparel
+15.11,C,Manufacturing,15,Manufacture of leather and related products,15.1,"Tanning and dressing of leather; manufacture of luggage, handbags, saddlery and harness; dressing and dyeing of fur",Tanning and dressing of leather; dressing and dyeing of fur
+15.12,C,Manufacturing,15,Manufacture of leather and related products,15.1,"Tanning and dressing of leather; manufacture of luggage, handbags, saddlery and harness; dressing and dyeing of fur","Manufacture of luggage, handbags and the like, saddlery and harness"
+15.20,C,Manufacturing,15,Manufacture of leather and related products,15.2,Manufacture of footwear,Manufacture of footwear
+16.10,C,Manufacturing,16,"Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",16.1,Sawmilling and planing of wood,Sawmilling and planing of wood
+16.21,C,Manufacturing,16,"Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",16.2,"Manufacture of products of wood, cork, straw and plaiting materials",Manufacture of veneer sheets and wood-based panels
+16.22,C,Manufacturing,16,"Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",16.2,"Manufacture of products of wood, cork, straw and plaiting materials",Manufacture of assembled parquet floors
+16.23,C,Manufacturing,16,"Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",16.2,"Manufacture of products of wood, cork, straw and plaiting materials",Manufacture of other builders' carpentry and joinery
+16.24,C,Manufacturing,16,"Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",16.2,"Manufacture of products of wood, cork, straw and plaiting materials",Manufacture of wooden containers
+16.29,C,Manufacturing,16,"Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",16.2,"Manufacture of products of wood, cork, straw and plaiting materials","Manufacture of other products of wood; manufacture of articles of cork, straw and plaiting materials"
+17.11,C,Manufacturing,17,Manufacture of paper and paper products,17.1,"Manufacture of pulp, paper and paperboard",Manufacture of pulp
+17.12,C,Manufacturing,17,Manufacture of paper and paper products,17.1,"Manufacture of pulp, paper and paperboard",Manufacture of paper and paperboard
+17.21,C,Manufacturing,17,Manufacture of paper and paper products,17.2,Manufacture of articles of paper and paperboard,Manufacture of corrugated paper and paperboard and of containers of paper and paperboard
+17.22,C,Manufacturing,17,Manufacture of paper and paper products,17.2,Manufacture of articles of paper and paperboard,Manufacture of household and sanitary goods and of toilet requisites
+17.23,C,Manufacturing,17,Manufacture of paper and paper products,17.2,Manufacture of articles of paper and paperboard,Manufacture of paper stationery
+17.24,C,Manufacturing,17,Manufacture of paper and paper products,17.2,Manufacture of articles of paper and paperboard,Manufacture of wallpaper
+17.29,C,Manufacturing,17,Manufacture of paper and paper products,17.2,Manufacture of articles of paper and paperboard,Manufacture of other articles of paper and paperboard
+18.11,C,Manufacturing,18,Printing and reproduction of recorded media,18.1,Printing and service activities related to printing,Printing of newspapers
+18.12,C,Manufacturing,18,Printing and reproduction of recorded media,18.1,Printing and service activities related to printing,Other printing
+18.13,C,Manufacturing,18,Printing and reproduction of recorded media,18.1,Printing and service activities related to printing,Pre-press and pre-media services
+18.14,C,Manufacturing,18,Printing and reproduction of recorded media,18.1,Printing and service activities related to printing,Binding and related services
+18.20,C,Manufacturing,18,Printing and reproduction of recorded media,18.2,Reproduction of recorded media,Reproduction of recorded media
+19.10,C,Manufacturing,19,Manufacture of coke and refined petroleum products,19.1,Manufacture of coke oven products,Manufacture of coke oven products
+19.20,C,Manufacturing,19,Manufacture of coke and refined petroleum products,19.2,Manufacture of refined petroleum products,Manufacture of refined petroleum products
+20.11,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.1,"Manufacture of basic chemicals, fertilisers and nitrogen compounds, plastics and synthetic rubber in primary forms",Manufacture of industrial gases
+20.12,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.1,"Manufacture of basic chemicals, fertilisers and nitrogen compounds, plastics and synthetic rubber in primary forms",Manufacture of dyes and pigments
+20.13,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.1,"Manufacture of basic chemicals, fertilisers and nitrogen compounds, plastics and synthetic rubber in primary forms",Manufacture of other inorganic basic chemicals
+20.14,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.1,"Manufacture of basic chemicals, fertilisers and nitrogen compounds, plastics and synthetic rubber in primary forms",Manufacture of other organic basic chemicals
+20.15,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.1,"Manufacture of basic chemicals, fertilisers and nitrogen compounds, plastics and synthetic rubber in primary forms",Manufacture of fertilisers and nitrogen compounds
+20.16,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.1,"Manufacture of basic chemicals, fertilisers and nitrogen compounds, plastics and synthetic rubber in primary forms",Manufacture of plastics in primary forms
+20.17,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.1,"Manufacture of basic chemicals, fertilisers and nitrogen compounds, plastics and synthetic rubber in primary forms",Manufacture of synthetic rubber in primary forms
+20.20,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.2,Manufacture of pesticides and other agrochemical products,Manufacture of pesticides and other agrochemical products
+20.30,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.3,"Manufacture of paints, varnishes and similar coatings, printing ink and mastics","Manufacture of paints, varnishes and similar coatings, printing ink and mastics"
+20.41,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.4,"Manufacture of soap and detergents, cleaning and polishing preparations, perfumes and toilet preparations","Manufacture of soap and detergents, cleaning and polishing preparations"
+20.42,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.4,"Manufacture of soap and detergents, cleaning and polishing preparations, perfumes and toilet preparations",Manufacture of perfumes and toilet preparations
+20.51,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.5,Manufacture of other chemical products,Manufacture of explosives
+20.52,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.5,Manufacture of other chemical products,Manufacture of glues
+20.53,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.5,Manufacture of other chemical products,Manufacture of essential oils
+20.59,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.5,Manufacture of other chemical products,Manufacture of other chemical products n.e.c.
+20.60,C,Manufacturing,20,Manufacture of chemicals and chemical products,20.6,Manufacture of man-made fibres,Manufacture of man-made fibres
+21.10,C,Manufacturing,21,Manufacture of basic pharmaceutical products and pharmaceutical preparations,21.1,Manufacture of basic pharmaceutical products,Manufacture of basic pharmaceutical products
+21.20,C,Manufacturing,21,Manufacture of basic pharmaceutical products and pharmaceutical preparations,21.2,Manufacture of pharmaceutical preparations,Manufacture of pharmaceutical preparations
+22.11,C,Manufacturing,22,Manufacture of rubber and plastic products,22.1,Manufacture of rubber products,Manufacture of rubber tyres and tubes; retreading and rebuilding of rubber tyres
+22.19,C,Manufacturing,22,Manufacture of rubber and plastic products,22.1,Manufacture of rubber products,Manufacture of other rubber products
+22.21,C,Manufacturing,22,Manufacture of rubber and plastic products,22.2,Manufacture of plastics products,"Manufacture of plastic plates, sheets, tubes and profiles"
+22.22,C,Manufacturing,22,Manufacture of rubber and plastic products,22.2,Manufacture of plastics products,Manufacture of plastic packing goods
+22.23,C,Manufacturing,22,Manufacture of rubber and plastic products,22.2,Manufacture of plastics products,Manufacture of builders' ware of plastic
+22.29,C,Manufacturing,22,Manufacture of rubber and plastic products,22.2,Manufacture of plastics products,Manufacture of other plastic products
+23.11,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.1,Manufacture of glass and glass products,Manufacture of flat glass
+23.12,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.1,Manufacture of glass and glass products,Shaping and processing of flat glass
+23.13,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.1,Manufacture of glass and glass products,Manufacture of hollow glass
+23.14,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.1,Manufacture of glass and glass products,Manufacture of glass fibres
+23.19,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.1,Manufacture of glass and glass products,"Manufacture and processing of other glass, including technical glassware"
+23.20,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.2,Manufacture of refractory products,Manufacture of refractory products
+23.31,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.3,Manufacture of clay building materials,Manufacture of ceramic tiles and flags
+23.32,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.3,Manufacture of clay building materials,"Manufacture of bricks, tiles and construction products, in baked clay"
+23.41,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.4,Manufacture of other porcelain and ceramic products,Manufacture of ceramic household and ornamental articles
+23.42,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.4,Manufacture of other porcelain and ceramic products,Manufacture of ceramic sanitary fixtures
+23.43,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.4,Manufacture of other porcelain and ceramic products,Manufacture of ceramic insulators and insulating fittings
+23.44,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.4,Manufacture of other porcelain and ceramic products,Manufacture of other technical ceramic products
+23.49,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.4,Manufacture of other porcelain and ceramic products,Manufacture of other ceramic products
+23.51,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.5,"Manufacture of cement, lime and plaster",Manufacture of cement
+23.52,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.5,"Manufacture of cement, lime and plaster",Manufacture of lime and plaster
+23.61,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.6,"Manufacture of articles of concrete, cement and plaster",Manufacture of concrete products for construction purposes
+23.62,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.6,"Manufacture of articles of concrete, cement and plaster",Manufacture of plaster products for construction purposes
+23.63,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.6,"Manufacture of articles of concrete, cement and plaster",Manufacture of ready-mixed concrete
+23.64,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.6,"Manufacture of articles of concrete, cement and plaster",Manufacture of mortars
+23.65,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.6,"Manufacture of articles of concrete, cement and plaster",Manufacture of fibre cement
+23.69,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.6,"Manufacture of articles of concrete, cement and plaster","Manufacture of other articles of concrete, plaster and cement"
+23.70,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.7,"Cutting, shaping and finishing of stone","Cutting, shaping and finishing of stone"
+23.91,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.9,Manufacture of abrasive products and non-metallic mineral products n.e.c.,Production of abrasive products
+23.99,C,Manufacturing,23,Manufacture of other non-metallic mineral products,23.9,Manufacture of abrasive products and non-metallic mineral products n.e.c.,Manufacture of other non-metallic mineral products n.e.c.
+24.10,C,Manufacturing,24,Manufacture of basic metals,24.1,Manufacture of basic iron and steel and of ferro-alloys,Manufacture of basic iron and steel and of ferro-alloys
+24.20,C,Manufacturing,24,Manufacture of basic metals,24.2,"Manufacture of tubes, pipes, hollow profiles and related fittings, of steel","Manufacture of tubes, pipes, hollow profiles and related fittings, of steel"
+24.31,C,Manufacturing,24,Manufacture of basic metals,24.3,Manufacture of other products of first processing of steel,Cold drawing of bars
+24.32,C,Manufacturing,24,Manufacture of basic metals,24.3,Manufacture of other products of first processing of steel,Cold rolling of narrow strip
+24.33,C,Manufacturing,24,Manufacture of basic metals,24.3,Manufacture of other products of first processing of steel,Cold forming or folding
+24.34,C,Manufacturing,24,Manufacture of basic metals,24.3,Manufacture of other products of first processing of steel,Cold drawing of wire
+24.41,C,Manufacturing,24,Manufacture of basic metals,24.4,Manufacture of basic precious and other non-ferrous metals,Precious metals production
+24.42,C,Manufacturing,24,Manufacture of basic metals,24.4,Manufacture of basic precious and other non-ferrous metals,Aluminium production
+24.43,C,Manufacturing,24,Manufacture of basic metals,24.4,Manufacture of basic precious and other non-ferrous metals,"Lead, zinc and tin production"
+24.44,C,Manufacturing,24,Manufacture of basic metals,24.4,Manufacture of basic precious and other non-ferrous metals,Copper production
+24.45,C,Manufacturing,24,Manufacture of basic metals,24.4,Manufacture of basic precious and other non-ferrous metals,Other non-ferrous metal production
+24.46,C,Manufacturing,24,Manufacture of basic metals,24.4,Manufacture of basic precious and other non-ferrous metals,Processing of nuclear fuel
+24.51,C,Manufacturing,24,Manufacture of basic metals,24.5,Casting of metals,Casting of iron
+24.52,C,Manufacturing,24,Manufacture of basic metals,24.5,Casting of metals,Casting of steel
+24.53,C,Manufacturing,24,Manufacture of basic metals,24.5,Casting of metals,Casting of light metals
+24.54,C,Manufacturing,24,Manufacture of basic metals,24.5,Casting of metals,Casting of other non-ferrous metals
+25.11,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.1,Manufacture of structural metal products,Manufacture of metal structures and parts of structures
+25.12,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.1,Manufacture of structural metal products,Manufacture of doors and windows of metal
+25.21,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.2,"Manufacture of tanks, reservoirs and containers of metal",Manufacture of central heating radiators and boilers
+25.29,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.2,"Manufacture of tanks, reservoirs and containers of metal","Manufacture of other tanks, reservoirs and containers of metal"
+25.30,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.3,"Manufacture of steam generators, except central heating hot water boilers","Manufacture of steam generators, except central heating hot water boilers"
+25.40,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.4,Manufacture of weapons and ammunition,Manufacture of weapons and ammunition
+25.50,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.5,"Forging, pressing, stamping and roll-forming of metal; powder metallurgy","Forging, pressing, stamping and roll-forming of metal; powder metallurgy"
+25.61,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.6,Treatment and coating of metals; machining,Treatment and coating of metals
+25.62,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.6,Treatment and coating of metals; machining,Machining
+25.71,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.7,"Manufacture of cutlery, tools and general hardware",Manufacture of cutlery
+25.72,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.7,"Manufacture of cutlery, tools and general hardware",Manufacture of locks and hinges
+25.73,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.7,"Manufacture of cutlery, tools and general hardware",Manufacture of tools
+25.91,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.9,Manufacture of other fabricated metal products,Manufacture of steel drums and similar containers
+25.92,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.9,Manufacture of other fabricated metal products,Manufacture of light metal packaging
+25.93,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.9,Manufacture of other fabricated metal products,"Manufacture of wire products, chain and springs"
+25.94,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.9,Manufacture of other fabricated metal products,Manufacture of fasteners and screw machine products
+25.99,C,Manufacturing,25,"Manufacture of fabricated metal products, except machinery and equipment",25.9,Manufacture of other fabricated metal products,Manufacture of other fabricated metal products n.e.c.
+26.11,C,Manufacturing,26,"Manufacture of computer, electronic and optical products",26.1,Manufacture of electronic components and boards,Manufacture of electronic components
+26.12,C,Manufacturing,26,"Manufacture of computer, electronic and optical products",26.1,Manufacture of electronic components and boards,Manufacture of loaded electronic boards
+26.20,C,Manufacturing,26,"Manufacture of computer, electronic and optical products",26.2,Manufacture of computers and peripheral equipment,Manufacture of computers and peripheral equipment
+26.30,C,Manufacturing,26,"Manufacture of computer, electronic and optical products",26.3,Manufacture of communication equipment,Manufacture of communication equipment
+26.40,C,Manufacturing,26,"Manufacture of computer, electronic and optical products",26.4,Manufacture of consumer electronics,Manufacture of consumer electronics
+26.51,C,Manufacturing,26,"Manufacture of computer, electronic and optical products",26.5,"Manufacture of instruments and appliances for measuring, testing and navigation; watches and clocks","Manufacture of instruments and appliances for measuring, testing and navigation"
+26.52,C,Manufacturing,26,"Manufacture of computer, electronic and optical products",26.5,"Manufacture of instruments and appliances for measuring, testing and navigation; watches and clocks",Manufacture of watches and clocks
+26.60,C,Manufacturing,26,"Manufacture of computer, electronic and optical products",26.6,"Manufacture of irradiation, electromedical and electrotherapeutic equipment","Manufacture of irradiation, electromedical and electrotherapeutic equipment"
+26.70,C,Manufacturing,26,"Manufacture of computer, electronic and optical products",26.7,Manufacture of optical instruments and photographic equipment,Manufacture of optical instruments and photographic equipment
+26.80,C,Manufacturing,26,"Manufacture of computer, electronic and optical products",26.8,Manufacture of magnetic and optical media,Manufacture of magnetic and optical media
+27.11,C,Manufacturing,27,Manufacture of electrical equipment,27.1,"Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus","Manufacture of electric motors, generators and transformers"
+27.12,C,Manufacturing,27,Manufacture of electrical equipment,27.1,"Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus",Manufacture of electricity distribution and control apparatus
+27.20,C,Manufacturing,27,Manufacture of electrical equipment,27.2,Manufacture of batteries and accumulators,Manufacture of batteries and accumulators
+27.31,C,Manufacturing,27,Manufacture of electrical equipment,27.3,Manufacture of wiring and wiring devices,Manufacture of fibre optic cables
+27.32,C,Manufacturing,27,Manufacture of electrical equipment,27.3,Manufacture of wiring and wiring devices,Manufacture of other electronic and electric wires and cables
+27.33,C,Manufacturing,27,Manufacture of electrical equipment,27.3,Manufacture of wiring and wiring devices,Manufacture of wiring devices
+27.40,C,Manufacturing,27,Manufacture of electrical equipment,27.4,Manufacture of electric lighting equipment,Manufacture of electric lighting equipment
+27.51,C,Manufacturing,27,Manufacture of electrical equipment,27.5,Manufacture of domestic appliances,Manufacture of electric domestic appliances
+27.52,C,Manufacturing,27,Manufacture of electrical equipment,27.5,Manufacture of domestic appliances,Manufacture of non-electric domestic appliances
+27.90,C,Manufacturing,27,Manufacture of electrical equipment,27.9,Manufacture of other electrical equipment,Manufacture of other electrical equipment
+28.11,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.1,Manufacture of general-purpose machinery,"Manufacture of engines and turbines, except aircraft, vehicle and cycle engines"
+28.12,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.1,Manufacture of general-purpose machinery,Manufacture of fluid power equipment
+28.13,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.1,Manufacture of general-purpose machinery,Manufacture of other pumps and compressors
+28.14,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.1,Manufacture of general-purpose machinery,Manufacture of other taps and valves
+28.15,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.1,Manufacture of general-purpose machinery,"Manufacture of bearings, gears, gearing and driving elements"
+28.21,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.2,Manufacture of other general-purpose machinery,"Manufacture of ovens, furnaces and furnace burners"
+28.22,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.2,Manufacture of other general-purpose machinery,Manufacture of lifting and handling equipment
+28.23,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.2,Manufacture of other general-purpose machinery,Manufacture of office machinery and equipment (except computers and peripheral equipment)
+28.24,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.2,Manufacture of other general-purpose machinery,Manufacture of power-driven hand tools
+28.25,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.2,Manufacture of other general-purpose machinery,Manufacture of non-domestic cooling and ventilation equipment
+28.29,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.2,Manufacture of other general-purpose machinery,Manufacture of other general-purpose machinery n.e.c.
+28.30,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.3,Manufacture of agricultural and forestry machinery,Manufacture of agricultural and forestry machinery
+28.41,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.4,Manufacture of metal forming machinery and machine tools,Manufacture of metal forming machinery
+28.49,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.4,Manufacture of metal forming machinery and machine tools,Manufacture of other machine tools
+28.91,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.9,Manufacture of other special-purpose machinery,Manufacture of machinery for metallurgy
+28.92,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.9,Manufacture of other special-purpose machinery,"Manufacture of machinery for mining, quarrying and construction"
+28.93,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.9,Manufacture of other special-purpose machinery,"Manufacture of machinery for food, beverage and tobacco processing"
+28.94,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.9,Manufacture of other special-purpose machinery,"Manufacture of machinery for textile, apparel and leather production"
+28.95,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.9,Manufacture of other special-purpose machinery,Manufacture of machinery for paper and paperboard production
+28.96,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.9,Manufacture of other special-purpose machinery,Manufacture of plastics and rubber machinery
+28.99,C,Manufacturing,28,Manufacture of machinery and equipment n.e.c.,28.9,Manufacture of other special-purpose machinery,Manufacture of other special-purpose machinery n.e.c.
+29.10,C,Manufacturing,29,"Manufacture of motor vehicles, trailers and semi-trailers",29.1,Manufacture of motor vehicles,Manufacture of motor vehicles
+29.20,C,Manufacturing,29,"Manufacture of motor vehicles, trailers and semi-trailers",29.2,Manufacture of bodies (coachwork) for motor vehicles; manufacture of trailers and semi-trailers,Manufacture of bodies (coachwork) for motor vehicles; manufacture of trailers and semi-trailers
+29.31,C,Manufacturing,29,"Manufacture of motor vehicles, trailers and semi-trailers",29.3,Manufacture of parts and accessories for motor vehicles,Manufacture of electrical and electronic equipment for motor vehicles
+29.32,C,Manufacturing,29,"Manufacture of motor vehicles, trailers and semi-trailers",29.3,Manufacture of parts and accessories for motor vehicles,Manufacture of other parts and accessories for motor vehicles
+30.11,C,Manufacturing,30,Manufacture of other transport equipment,30.1,Building of ships and boats,Building of ships and floating structures
+30.12,C,Manufacturing,30,Manufacture of other transport equipment,30.1,Building of ships and boats,Building of pleasure and sporting boats
+30.20,C,Manufacturing,30,Manufacture of other transport equipment,30.2,Manufacture of railway locomotives and rolling stock,Manufacture of railway locomotives and rolling stock
+30.30,C,Manufacturing,30,Manufacture of other transport equipment,30.3,Manufacture of air and spacecraft and related machinery,Manufacture of air and spacecraft and related machinery
+30.40,C,Manufacturing,30,Manufacture of other transport equipment,30.4,Manufacture of military fighting vehicles,Manufacture of military fighting vehicles
+30.91,C,Manufacturing,30,Manufacture of other transport equipment,30.9,Manufacture of transport equipment n.e.c.,Manufacture of motorcycles
+30.92,C,Manufacturing,30,Manufacture of other transport equipment,30.9,Manufacture of transport equipment n.e.c.,Manufacture of bicycles and invalid carriages
+30.99,C,Manufacturing,30,Manufacture of other transport equipment,30.9,Manufacture of transport equipment n.e.c.,Manufacture of other transport equipment n.e.c.
+31.01,C,Manufacturing,31,Manufacture of furniture,31.0,Manufacture of furniture,Manufacture of office and shop furniture
+31.02,C,Manufacturing,31,Manufacture of furniture,31.0,Manufacture of furniture,Manufacture of kitchen furniture
+31.03,C,Manufacturing,31,Manufacture of furniture,31.0,Manufacture of furniture,Manufacture of mattresses
+31.09,C,Manufacturing,31,Manufacture of furniture,31.0,Manufacture of furniture,Manufacture of other furniture
+32.11,C,Manufacturing,32,Other manufacturing,32.1,"Manufacture of jewellery, bijouterie and related articles",Striking of coins
+32.12,C,Manufacturing,32,Other manufacturing,32.1,"Manufacture of jewellery, bijouterie and related articles",Manufacture of jewellery and related articles
+32.13,C,Manufacturing,32,Other manufacturing,32.1,"Manufacture of jewellery, bijouterie and related articles",Manufacture of imitation jewellery and related articles
+32.20,C,Manufacturing,32,Other manufacturing,32.2,Manufacture of musical instruments,Manufacture of musical instruments
+32.30,C,Manufacturing,32,Other manufacturing,32.3,Manufacture of sports goods,Manufacture of sports goods
+32.40,C,Manufacturing,32,Other manufacturing,32.4,Manufacture of games and toys,Manufacture of games and toys
+32.50,C,Manufacturing,32,Other manufacturing,32.5,Manufacture of medical and dental instruments and supplies,Manufacture of medical and dental instruments and supplies
+32.91,C,Manufacturing,32,Other manufacturing,32.9,Manufacturing n.e.c.,Manufacture of brooms and brushes
+32.99,C,Manufacturing,32,Other manufacturing,32.9,Manufacturing n.e.c.,Other manufacturing n.e.c.
+33.11,C,Manufacturing,33,Repair and installation of machinery and equipment,33.1,"Repair of fabricated metal products, machinery and equipment",Repair of fabricated metal products
+33.12,C,Manufacturing,33,Repair and installation of machinery and equipment,33.1,"Repair of fabricated metal products, machinery and equipment",Repair of machinery
+33.13,C,Manufacturing,33,Repair and installation of machinery and equipment,33.1,"Repair of fabricated metal products, machinery and equipment",Repair of electronic and optical equipment
+33.14,C,Manufacturing,33,Repair and installation of machinery and equipment,33.1,"Repair of fabricated metal products, machinery and equipment",Repair of electrical equipment
+33.15,C,Manufacturing,33,Repair and installation of machinery and equipment,33.1,"Repair of fabricated metal products, machinery and equipment",Repair and maintenance of ships and boats
+33.16,C,Manufacturing,33,Repair and installation of machinery and equipment,33.1,"Repair of fabricated metal products, machinery and equipment",Repair and maintenance of aircraft and spacecraft
+33.17,C,Manufacturing,33,Repair and installation of machinery and equipment,33.1,"Repair of fabricated metal products, machinery and equipment",Repair and maintenance of other transport equipment
+33.19,C,Manufacturing,33,Repair and installation of machinery and equipment,33.1,"Repair of fabricated metal products, machinery and equipment",Repair of other equipment
+33.20,C,Manufacturing,33,Repair and installation of machinery and equipment,33.2,Installation of industrial machinery and equipment,Installation of industrial machinery and equipment
+35.11,D,"Electricity, gas, steam and air conditioning supply",35,"Electricity, gas, steam and air conditioning supply",35.1,"Electric power generation, transmission and distribution",Production of electricity
+35.12,D,"Electricity, gas, steam and air conditioning supply",35,"Electricity, gas, steam and air conditioning supply",35.1,"Electric power generation, transmission and distribution",Transmission of electricity
+35.13,D,"Electricity, gas, steam and air conditioning supply",35,"Electricity, gas, steam and air conditioning supply",35.1,"Electric power generation, transmission and distribution",Distribution of electricity
+35.14,D,"Electricity, gas, steam and air conditioning supply",35,"Electricity, gas, steam and air conditioning supply",35.1,"Electric power generation, transmission and distribution",Trade of electricity
+35.21,D,"Electricity, gas, steam and air conditioning supply",35,"Electricity, gas, steam and air conditioning supply",35.2,Manufacture of gas; distribution of gaseous fuels through mains,Manufacture of gas
+35.22,D,"Electricity, gas, steam and air conditioning supply",35,"Electricity, gas, steam and air conditioning supply",35.2,Manufacture of gas; distribution of gaseous fuels through mains,Distribution of gaseous fuels through mains
+35.23,D,"Electricity, gas, steam and air conditioning supply",35,"Electricity, gas, steam and air conditioning supply",35.2,Manufacture of gas; distribution of gaseous fuels through mains,Trade of gas through mains
+35.30,D,"Electricity, gas, steam and air conditioning supply",35,"Electricity, gas, steam and air conditioning supply",35.3,Steam and air conditioning supply,Steam and air conditioning supply
+36.00,E,"Water supply; sewerage, waste management and remediation activities",36,"Water collection, treatment and supply",36.0,"Water collection, treatment and supply","Water collection, treatment and supply"
+37.00,E,"Water supply; sewerage, waste management and remediation activities",37,Sewerage,37.0,Sewerage,Sewerage
+38.11,E,"Water supply; sewerage, waste management and remediation activities",38,"Waste collection, treatment and disposal activities; materials recovery",38.1,Waste collection,Collection of non-hazardous waste
+38.12,E,"Water supply; sewerage, waste management and remediation activities",38,"Waste collection, treatment and disposal activities; materials recovery",38.1,Waste collection,Collection of hazardous waste
+38.21,E,"Water supply; sewerage, waste management and remediation activities",38,"Waste collection, treatment and disposal activities; materials recovery",38.2,Waste treatment and disposal,Treatment and disposal of non-hazardous waste
+38.22,E,"Water supply; sewerage, waste management and remediation activities",38,"Waste collection, treatment and disposal activities; materials recovery",38.2,Waste treatment and disposal,Treatment and disposal of hazardous waste
+38.31,E,"Water supply; sewerage, waste management and remediation activities",38,"Waste collection, treatment and disposal activities; materials recovery",38.3,Materials recovery,Dismantling of wrecks
+38.32,E,"Water supply; sewerage, waste management and remediation activities",38,"Waste collection, treatment and disposal activities; materials recovery",38.3,Materials recovery,Recovery of sorted materials
+39.00,E,"Water supply; sewerage, waste management and remediation activities",39,Remediation activities and other waste management services,39.0,Remediation activities and other waste management services,Remediation activities and other waste management services
+41.10,F,Construction,41,Construction of buildings,41.1,Development of building projects,Development of building projects
+41.20,F,Construction,41,Construction of buildings,41.2,Construction of residential and non-residential buildings,Construction of residential and non-residential buildings
+42.11,F,Construction,42,Civil engineering,42.1,Construction of roads and railways,Construction of roads and motorways
+42.12,F,Construction,42,Civil engineering,42.1,Construction of roads and railways,Construction of railways and underground railways
+42.13,F,Construction,42,Civil engineering,42.1,Construction of roads and railways,Construction of bridges and tunnels
+42.21,F,Construction,42,Civil engineering,42.2,Construction of utility projects,Construction of utility projects for fluids
+42.22,F,Construction,42,Civil engineering,42.2,Construction of utility projects,Construction of utility projects for electricity and telecommunications
+42.91,F,Construction,42,Civil engineering,42.9,Construction of other civil engineering projects,Construction of water projects
+42.99,F,Construction,42,Civil engineering,42.9,Construction of other civil engineering projects,Construction of other civil engineering projects n.e.c.
+43.11,F,Construction,43,Specialised construction activities,43.1,Demolition and site preparation,Demolition
+43.12,F,Construction,43,Specialised construction activities,43.1,Demolition and site preparation,Site preparation
+43.13,F,Construction,43,Specialised construction activities,43.1,Demolition and site preparation,Test drilling and boring
+43.21,F,Construction,43,Specialised construction activities,43.2,"Electrical, plumbing and other construction installation activities",Electrical installation
+43.22,F,Construction,43,Specialised construction activities,43.2,"Electrical, plumbing and other construction installation activities","Plumbing, heat and air-conditioning installation"
+43.29,F,Construction,43,Specialised construction activities,43.2,"Electrical, plumbing and other construction installation activities",Other construction installation
+43.31,F,Construction,43,Specialised construction activities,43.3,Building completion and finishing,Plastering
+43.32,F,Construction,43,Specialised construction activities,43.3,Building completion and finishing,Joinery installation
+43.33,F,Construction,43,Specialised construction activities,43.3,Building completion and finishing,Floor and wall covering
+43.34,F,Construction,43,Specialised construction activities,43.3,Building completion and finishing,Painting and glazing
+43.39,F,Construction,43,Specialised construction activities,43.3,Building completion and finishing,Other building completion and finishing
+43.91,F,Construction,43,Specialised construction activities,43.9,Other specialised construction activities,Roofing activities
+43.99,F,Construction,43,Specialised construction activities,43.9,Other specialised construction activities,Other specialised construction activities n.e.c.
+45.11,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,45,Wholesale and retail trade and repair of motor vehicles and motorcycles,45.1,Sale of motor vehicles,Sale of cars and light motor vehicles
+45.19,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,45,Wholesale and retail trade and repair of motor vehicles and motorcycles,45.1,Sale of motor vehicles,Sale of other motor vehicles
+45.20,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,45,Wholesale and retail trade and repair of motor vehicles and motorcycles,45.2,Maintenance and repair of motor vehicles,Maintenance and repair of motor vehicles
+45.31,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,45,Wholesale and retail trade and repair of motor vehicles and motorcycles,45.3,Sale of motor vehicle parts and accessories,Wholesale trade of motor vehicle parts and accessories
+45.32,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,45,Wholesale and retail trade and repair of motor vehicles and motorcycles,45.3,Sale of motor vehicle parts and accessories,Retail trade of motor vehicle parts and accessories
+45.40,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,45,Wholesale and retail trade and repair of motor vehicles and motorcycles,45.4,"Sale, maintenance and repair of motorcycles and related parts and accessories","Sale, maintenance and repair of motorcycles and related parts and accessories"
+46.11,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.1,Wholesale on a fee or contract basis,"Agents involved in the sale of agricultural raw materials, live animals, textile raw materials and semi-finished goods"
+46.12,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.1,Wholesale on a fee or contract basis,"Agents involved in the sale of fuels, ores, metals and industrial chemicals"
+46.13,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.1,Wholesale on a fee or contract basis,Agents involved in the sale of timber and building materials
+46.14,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.1,Wholesale on a fee or contract basis,"Agents involved in the sale of machinery, industrial equipment, ships and aircraft"
+46.15,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.1,Wholesale on a fee or contract basis,"Agents involved in the sale of furniture, household goods, hardware and ironmongery"
+46.16,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.1,Wholesale on a fee or contract basis,"Agents involved in the sale of textiles, clothing, fur, footwear and leather goods"
+46.17,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.1,Wholesale on a fee or contract basis,"Agents involved in the sale of food, beverages and tobacco"
+46.18,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.1,Wholesale on a fee or contract basis,Agents specialised in the sale of other particular products
+46.19,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.1,Wholesale on a fee or contract basis,Agents involved in the sale of a variety of goods
+46.21,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.2,Wholesale of agricultural raw materials and live animals,"Wholesale of grain, unmanufactured tobacco, seeds and animal feeds"
+46.22,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.2,Wholesale of agricultural raw materials and live animals,Wholesale of flowers and plants
+46.23,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.2,Wholesale of agricultural raw materials and live animals,Wholesale of live animals
+46.24,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.2,Wholesale of agricultural raw materials and live animals,"Wholesale of hides, skins and leather"
+46.31,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.3,"Wholesale of food, beverages and tobacco",Wholesale of fruit and vegetables
+46.32,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.3,"Wholesale of food, beverages and tobacco",Wholesale of meat and meat products
+46.33,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.3,"Wholesale of food, beverages and tobacco","Wholesale of dairy products, eggs and edible oils and fats"
+46.34,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.3,"Wholesale of food, beverages and tobacco",Wholesale of beverages
+46.35,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.3,"Wholesale of food, beverages and tobacco",Wholesale of tobacco products
+46.36,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.3,"Wholesale of food, beverages and tobacco",Wholesale of sugar and chocolate and sugar confectionery
+46.37,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.3,"Wholesale of food, beverages and tobacco","Wholesale of coffee, tea, cocoa and spices"
+46.38,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.3,"Wholesale of food, beverages and tobacco","Wholesale of other food, including fish, crustaceans and molluscs"
+46.39,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.3,"Wholesale of food, beverages and tobacco","Non-specialised wholesale of food, beverages and tobacco"
+46.41,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.4,Wholesale of household goods,Wholesale of textiles
+46.42,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.4,Wholesale of household goods,Wholesale of clothing and footwear
+46.43,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.4,Wholesale of household goods,Wholesale of electrical household appliances
+46.44,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.4,Wholesale of household goods,Wholesale of china and glassware and cleaning materials
+46.45,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.4,Wholesale of household goods,Wholesale of perfume and cosmetics
+46.46,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.4,Wholesale of household goods,Wholesale of pharmaceutical goods
+46.47,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.4,Wholesale of household goods,"Wholesale of furniture, carpets and lighting equipment"
+46.48,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.4,Wholesale of household goods,Wholesale of watches and jewellery
+46.49,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.4,Wholesale of household goods,Wholesale of other household goods
+46.51,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.5,Wholesale of information and communication equipment,"Wholesale of computers, computer peripheral equipment and software"
+46.52,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.5,Wholesale of information and communication equipment,Wholesale of electronic and telecommunications equipment and parts
+46.61,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.6,"Wholesale of other machinery, equipment and supplies","Wholesale of agricultural machinery, equipment and supplies"
+46.62,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.6,"Wholesale of other machinery, equipment and supplies",Wholesale of machine tools
+46.63,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.6,"Wholesale of other machinery, equipment and supplies","Wholesale of mining, construction and civil engineering machinery"
+46.64,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.6,"Wholesale of other machinery, equipment and supplies",Wholesale of machinery for the textile industry and of sewing and knitting machines
+46.65,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.6,"Wholesale of other machinery, equipment and supplies",Wholesale of office furniture
+46.66,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.6,"Wholesale of other machinery, equipment and supplies",Wholesale of other office machinery and equipment
+46.69,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.6,"Wholesale of other machinery, equipment and supplies",Wholesale of other machinery and equipment
+46.71,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.7,Other specialised wholesale,"Wholesale of solid, liquid and gaseous fuels and related products"
+46.72,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.7,Other specialised wholesale,Wholesale of metals and metal ores
+46.73,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.7,Other specialised wholesale,"Wholesale of wood, construction materials and sanitary equipment"
+46.74,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.7,Other specialised wholesale,"Wholesale of hardware, plumbing and heating equipment and supplies"
+46.75,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.7,Other specialised wholesale,Wholesale of chemical products
+46.76,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.7,Other specialised wholesale,Wholesale of other intermediate products
+46.77,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.7,Other specialised wholesale,Wholesale of waste and scrap
+46.90,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,46,"Wholesale trade, except of motor vehicles and motorcycles",46.9,Non-specialised wholesale trade,Non-specialised wholesale trade
+47.11,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.1,Retail sale in non-specialised stores,"Retail sale in non-specialised stores with food, beverages or tobacco predominating"
+47.19,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.1,Retail sale in non-specialised stores,Other retail sale in non-specialised stores
+47.21,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.2,"Retail sale of food, beverages and tobacco in specialised stores",Retail sale of fruit and vegetables in specialised stores
+47.22,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.2,"Retail sale of food, beverages and tobacco in specialised stores",Retail sale of meat and meat products in specialised stores
+47.23,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.2,"Retail sale of food, beverages and tobacco in specialised stores","Retail sale of fish, crustaceans and molluscs in specialised stores"
+47.24,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.2,"Retail sale of food, beverages and tobacco in specialised stores","Retail sale of bread, cakes, flour confectionery and sugar confectionery in specialised stores"
+47.25,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.2,"Retail sale of food, beverages and tobacco in specialised stores",Retail sale of beverages in specialised stores
+47.26,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.2,"Retail sale of food, beverages and tobacco in specialised stores",Retail sale of tobacco products in specialised stores
+47.29,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.2,"Retail sale of food, beverages and tobacco in specialised stores",Other retail sale of food in specialised stores
+47.30,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.3,Retail sale of automotive fuel in specialised stores,Retail sale of automotive fuel in specialised stores
+47.41,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.4,Retail sale of information and communication equipment in specialised stores,"Retail sale of computers, peripheral units and software in specialised stores"
+47.42,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.4,Retail sale of information and communication equipment in specialised stores,Retail sale of telecommunications equipment in specialised stores
+47.43,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.4,Retail sale of information and communication equipment in specialised stores,Retail sale of audio and video equipment in specialised stores
+47.51,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.5,Retail sale of other household equipment in specialised stores,Retail sale of textiles in specialised stores
+47.52,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.5,Retail sale of other household equipment in specialised stores,"Retail sale of hardware, paints and glass in specialised stores"
+47.53,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.5,Retail sale of other household equipment in specialised stores,"Retail sale of carpets, rugs, wall and floor coverings in specialised stores"
+47.54,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.5,Retail sale of other household equipment in specialised stores,Retail sale of electrical household appliances in specialised stores
+47.59,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.5,Retail sale of other household equipment in specialised stores,"Retail sale of furniture, lighting equipment and other household articles in specialised stores"
+47.61,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.6,Retail sale of cultural and recreation goods in specialised stores,Retail sale of books in specialised stores
+47.62,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.6,Retail sale of cultural and recreation goods in specialised stores,Retail sale of newspapers and stationery in specialised stores
+47.63,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.6,Retail sale of cultural and recreation goods in specialised stores,Retail sale of music and video recordings in specialised stores
+47.64,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.6,Retail sale of cultural and recreation goods in specialised stores,Retail sale of sporting equipment in specialised stores
+47.65,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.6,Retail sale of cultural and recreation goods in specialised stores,Retail sale of games and toys in specialised stores
+47.71,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.7,Retail sale of other goods in specialised stores,Retail sale of clothing in specialised stores
+47.72,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.7,Retail sale of other goods in specialised stores,Retail sale of footwear and leather goods in specialised stores
+47.73,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.7,Retail sale of other goods in specialised stores,Dispensing chemist in specialised stores
+47.74,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.7,Retail sale of other goods in specialised stores,Retail sale of medical and orthopaedic goods in specialised stores
+47.75,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.7,Retail sale of other goods in specialised stores,Retail sale of cosmetic and toilet articles in specialised stores
+47.76,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.7,Retail sale of other goods in specialised stores,"Retail sale of flowers, plants, seeds, fertilisers, pet animals and pet food in specialised stores"
+47.77,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.7,Retail sale of other goods in specialised stores,Retail sale of watches and jewellery in specialised stores
+47.78,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.7,Retail sale of other goods in specialised stores,Other retail sale of new goods in specialised stores
+47.79,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.7,Retail sale of other goods in specialised stores,Retail sale of second-hand goods in stores
+47.81,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.8,Retail sale via stalls and markets,"Retail sale via stalls and markets of food, beverages and tobacco products"
+47.82,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.8,Retail sale via stalls and markets,"Retail sale via stalls and markets of textiles, clothing and footwear"
+47.89,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.8,Retail sale via stalls and markets,Retail sale via stalls and markets of other goods
+47.91,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.9,"Retail trade not in stores, stalls or markets",Retail sale via mail order houses or via Internet
+47.99,G,Wholesale and retail trade; repair of motor vehicles and motorcycles,47,"Retail trade, except of motor vehicles and motorcycles",47.9,"Retail trade not in stores, stalls or markets","Other retail sale not in stores, stalls or markets"
+49.10,H,Transportation and storage,49,Land transport and transport via pipelines,49.1,"Passenger rail transport, interurban","Passenger rail transport, interurban"
+49.20,H,Transportation and storage,49,Land transport and transport via pipelines,49.2,Freight rail transport,Freight rail transport
+49.31,H,Transportation and storage,49,Land transport and transport via pipelines,49.3,Other passenger land transport,Urban and suburban passenger land transport
+49.32,H,Transportation and storage,49,Land transport and transport via pipelines,49.3,Other passenger land transport,Taxi operation
+49.39,H,Transportation and storage,49,Land transport and transport via pipelines,49.3,Other passenger land transport,Other passenger land transport n.e.c.
+49.41,H,Transportation and storage,49,Land transport and transport via pipelines,49.4,Freight transport by road and removal services,Freight transport by road
+49.42,H,Transportation and storage,49,Land transport and transport via pipelines,49.4,Freight transport by road and removal services,Removal services
+49.50,H,Transportation and storage,49,Land transport and transport via pipelines,49.5,Transport via pipeline,Transport via pipeline
+50.10,H,Transportation and storage,50,Water transport,50.1,Sea and coastal passenger water transport,Sea and coastal passenger water transport
+50.20,H,Transportation and storage,50,Water transport,50.2,Sea and coastal freight water transport,Sea and coastal freight water transport
+50.30,H,Transportation and storage,50,Water transport,50.3,Inland passenger water transport,Inland passenger water transport
+50.40,H,Transportation and storage,50,Water transport,50.4,Inland freight water transport,Inland freight water transport
+51.10,H,Transportation and storage,51,Air transport,51.1,Passenger air transport,Passenger air transport
+51.21,H,Transportation and storage,51,Air transport,51.2,Freight air transport and space transport,Freight air transport
+51.22,H,Transportation and storage,51,Air transport,51.2,Freight air transport and space transport,Space transport
+52.10,H,Transportation and storage,52,Warehousing and support activities for transportation,52.1,Warehousing and storage,Warehousing and storage
+52.21,H,Transportation and storage,52,Warehousing and support activities for transportation,52.2,Support activities for transportation,Service activities incidental to land transportation
+52.22,H,Transportation and storage,52,Warehousing and support activities for transportation,52.2,Support activities for transportation,Service activities incidental to water transportation
+52.23,H,Transportation and storage,52,Warehousing and support activities for transportation,52.2,Support activities for transportation,Service activities incidental to air transportation
+52.24,H,Transportation and storage,52,Warehousing and support activities for transportation,52.2,Support activities for transportation,Cargo handling
+52.29,H,Transportation and storage,52,Warehousing and support activities for transportation,52.2,Support activities for transportation,Other transportation support activities
+53.10,H,Transportation and storage,53,Postal and courier activities,53.1,Postal activities under universal service obligation,Postal activities under universal service obligation
+53.20,H,Transportation and storage,53,Postal and courier activities,53.2,Other postal and courier activities,Other postal and courier activities
+55.10,I,Accommodation and food service activities,55,Accommodation,55.1,Hotels and similar accommodation,Hotels and similar accommodation
+55.20,I,Accommodation and food service activities,55,Accommodation,55.2,Holiday and other short-stay accommodation,Holiday and other short-stay accommodation
+55.30,I,Accommodation and food service activities,55,Accommodation,55.3,"Camping grounds, recreational vehicle parks and trailer parks","Camping grounds, recreational vehicle parks and trailer parks"
+55.90,I,Accommodation and food service activities,55,Accommodation,55.9,Other accommodation,Other accommodation
+56.10,I,Accommodation and food service activities,56,Food and beverage service activities,56.1,Restaurants and mobile food service activities,Restaurants and mobile food service activities
+56.21,I,Accommodation and food service activities,56,Food and beverage service activities,56.2,Event catering and other food service activities,Event catering activities
+56.29,I,Accommodation and food service activities,56,Food and beverage service activities,56.2,Event catering and other food service activities,Other food service activities
+56.30,I,Accommodation and food service activities,56,Food and beverage service activities,56.3,Beverage serving activities,Beverage serving activities
+58.11,J,Information and communication,58,Publishing activities,58.1,"Publishing of books, periodicals and other publishing activities",Book publishing
+58.12,J,Information and communication,58,Publishing activities,58.1,"Publishing of books, periodicals and other publishing activities",Publishing of directories and mailing lists
+58.13,J,Information and communication,58,Publishing activities,58.1,"Publishing of books, periodicals and other publishing activities",Publishing of newspapers
+58.14,J,Information and communication,58,Publishing activities,58.1,"Publishing of books, periodicals and other publishing activities",Publishing of journals and periodicals
+58.19,J,Information and communication,58,Publishing activities,58.1,"Publishing of books, periodicals and other publishing activities",Other publishing activities
+58.21,J,Information and communication,58,Publishing activities,58.2,Software publishing,Publishing of computer games
+58.29,J,Information and communication,58,Publishing activities,58.2,Software publishing,Other software publishing
+59.11,J,Information and communication,59,"Motion picture, video and television programme production, sound recording and music publishing activities",59.1,"Motion picture, video and television programme activities","Motion picture, video and television programme production activities"
+59.12,J,Information and communication,59,"Motion picture, video and television programme production, sound recording and music publishing activities",59.1,"Motion picture, video and television programme activities","Motion picture, video and television programme post-production activities"
+59.13,J,Information and communication,59,"Motion picture, video and television programme production, sound recording and music publishing activities",59.1,"Motion picture, video and television programme activities","Motion picture, video and television programme distribution activities"
+59.14,J,Information and communication,59,"Motion picture, video and television programme production, sound recording and music publishing activities",59.1,"Motion picture, video and television programme activities",Motion picture projection activities
+59.20,J,Information and communication,59,"Motion picture, video and television programme production, sound recording and music publishing activities",59.2,Sound recording and music publishing activities,Sound recording and music publishing activities
+60.10,J,Information and communication,60,Programming and broadcasting activities,60.1,Radio broadcasting,Radio broadcasting
+60.20,J,Information and communication,60,Programming and broadcasting activities,60.2,Television programming and broadcasting activities,Television programming and broadcasting activities
+61.10,J,Information and communication,61,Telecommunications,61.1,Wired telecommunications activities,Wired telecommunications activities
+61.20,J,Information and communication,61,Telecommunications,61.2,Wireless telecommunications activities,Wireless telecommunications activities
+61.30,J,Information and communication,61,Telecommunications,61.3,Satellite telecommunications activities,Satellite telecommunications activities
+61.90,J,Information and communication,61,Telecommunications,61.9,Other telecommunications activities,Other telecommunications activities
+62.01,J,Information and communication,62,"Computer programming, consultancy and related activities",62.0,"Computer programming, consultancy and related activities",Computer programming activities
+62.02,J,Information and communication,62,"Computer programming, consultancy and related activities",62.0,"Computer programming, consultancy and related activities",Computer consultancy activities
+62.03,J,Information and communication,62,"Computer programming, consultancy and related activities",62.0,"Computer programming, consultancy and related activities",Computer facilities management activities
+62.09,J,Information and communication,62,"Computer programming, consultancy and related activities",62.0,"Computer programming, consultancy and related activities",Other information technology and computer service activities
+63.11,J,Information and communication,63,Information service activities,63.1,"Data processing, hosting and related activities; web portals","Data processing, hosting and related activities"
+63.12,J,Information and communication,63,Information service activities,63.1,"Data processing, hosting and related activities; web portals",Web portals
+63.91,J,Information and communication,63,Information service activities,63.9,Other information service activities,News agency activities
+63.99,J,Information and communication,63,Information service activities,63.9,Other information service activities,Other information service activities n.e.c.
+64.11,K,Financial and insurance activities,64,"Financial service activities, except insurance and pension funding",64.1,Monetary intermediation,Central banking
+64.19,K,Financial and insurance activities,64,"Financial service activities, except insurance and pension funding",64.1,Monetary intermediation,Other monetary intermediation
+64.20,K,Financial and insurance activities,64,"Financial service activities, except insurance and pension funding",64.2,Activities of holding companies,Activities of holding companies
+64.30,K,Financial and insurance activities,64,"Financial service activities, except insurance and pension funding",64.3,"Trusts, funds and similar financial entities","Trusts, funds and similar financial entities"
+64.91,K,Financial and insurance activities,64,"Financial service activities, except insurance and pension funding",64.9,"Other financial service activities, except insurance and pension funding",Financial leasing
+64.92,K,Financial and insurance activities,64,"Financial service activities, except insurance and pension funding",64.9,"Other financial service activities, except insurance and pension funding",Other credit granting
+64.99,K,Financial and insurance activities,64,"Financial service activities, except insurance and pension funding",64.9,"Other financial service activities, except insurance and pension funding","Other financial service activities, except insurance and pension funding n.e.c."
+65.11,K,Financial and insurance activities,65,"Insurance, reinsurance and pension funding, except compulsory social security",65.1,Insurance,Life insurance
+65.12,K,Financial and insurance activities,65,"Insurance, reinsurance and pension funding, except compulsory social security",65.1,Insurance,Non-life insurance
+65.20,K,Financial and insurance activities,65,"Insurance, reinsurance and pension funding, except compulsory social security",65.2,Reinsurance,Reinsurance
+65.30,K,Financial and insurance activities,65,"Insurance, reinsurance and pension funding, except compulsory social security",65.3,Pension funding,Pension funding
+66.11,K,Financial and insurance activities,66,Activities auxiliary to financial services and insurance activities,66.1,"Activities auxiliary to financial services, except insurance and pension funding",Administration of financial markets
+66.12,K,Financial and insurance activities,66,Activities auxiliary to financial services and insurance activities,66.1,"Activities auxiliary to financial services, except insurance and pension funding",Security and commodity contracts brokerage
+66.19,K,Financial and insurance activities,66,Activities auxiliary to financial services and insurance activities,66.1,"Activities auxiliary to financial services, except insurance and pension funding","Other activities auxiliary to financial services, except insurance and pension funding"
+66.21,K,Financial and insurance activities,66,Activities auxiliary to financial services and insurance activities,66.2,Activities auxiliary to insurance and pension funding,Risk and damage evaluation
+66.22,K,Financial and insurance activities,66,Activities auxiliary to financial services and insurance activities,66.2,Activities auxiliary to insurance and pension funding,Activities of insurance agents and brokers
+66.29,K,Financial and insurance activities,66,Activities auxiliary to financial services and insurance activities,66.2,Activities auxiliary to insurance and pension funding,Other activities auxiliary to insurance and pension funding
+66.30,K,Financial and insurance activities,66,Activities auxiliary to financial services and insurance activities,66.3,Fund management activities,Fund management activities
+68.10,L,Real estate activities,68,Real estate activities,68.1,Buying and selling of own real estate,Buying and selling of own real estate
+68.20,L,Real estate activities,68,Real estate activities,68.2,Renting and operating of own or leased real estate,Renting and operating of own or leased real estate
+68.31,L,Real estate activities,68,Real estate activities,68.3,Real estate activities on a fee or contract basis,Real estate agencies
+68.32,L,Real estate activities,68,Real estate activities,68.3,Real estate activities on a fee or contract basis,Management of real estate on a fee or contract basis
+69.10,M,"Professional, scientific and technical activities",69,Legal and accounting activities,69.1,Legal activities,Legal activities
+69.20,M,"Professional, scientific and technical activities",69,Legal and accounting activities,69.2,"Accounting, bookkeeping and auditing activities; tax consultancy","Accounting, bookkeeping and auditing activities; tax consultancy"
+70.10,M,"Professional, scientific and technical activities",70,Activities of head offices; management consultancy activities,70.1,Activities of head offices,Activities of head offices
+70.21,M,"Professional, scientific and technical activities",70,Activities of head offices; management consultancy activities,70.2,Management consultancy activities,Public relations and communication activities
+70.22,M,"Professional, scientific and technical activities",70,Activities of head offices; management consultancy activities,70.2,Management consultancy activities,Business and other management consultancy activities
+71.11,M,"Professional, scientific and technical activities",71,Architectural and engineering activities; technical testing and analysis,71.1,Architectural and engineering activities and related technical consultancy,Architectural activities
+71.12,M,"Professional, scientific and technical activities",71,Architectural and engineering activities; technical testing and analysis,71.1,Architectural and engineering activities and related technical consultancy,Engineering activities and related technical consultancy
+71.20,M,"Professional, scientific and technical activities",71,Architectural and engineering activities; technical testing and analysis,71.2,Technical testing and analysis,Technical testing and analysis
+72.11,M,"Professional, scientific and technical activities",72,Scientific research and development,72.1,Research and experimental development on natural sciences and engineering,Research and experimental development on biotechnology
+72.19,M,"Professional, scientific and technical activities",72,Scientific research and development,72.1,Research and experimental development on natural sciences and engineering,Other research and experimental development on natural sciences and engineering
+72.20,M,"Professional, scientific and technical activities",72,Scientific research and development,72.2,Research and experimental development on social sciences and humanities,Research and experimental development on social sciences and humanities
+73.11,M,"Professional, scientific and technical activities",73,Advertising and market research,73.1,Advertising,Advertising agencies
+73.12,M,"Professional, scientific and technical activities",73,Advertising and market research,73.1,Advertising,Media representation
+73.20,M,"Professional, scientific and technical activities",73,Advertising and market research,73.2,Market research and public opinion polling,Market research and public opinion polling
+74.10,M,"Professional, scientific and technical activities",74,"Other professional, scientific and technical activities",74.1,Specialised design activities,Specialised design activities
+74.20,M,"Professional, scientific and technical activities",74,"Other professional, scientific and technical activities",74.2,Photographic activities,Photographic activities
+74.30,M,"Professional, scientific and technical activities",74,"Other professional, scientific and technical activities",74.3,Translation and interpretation activities,Translation and interpretation activities
+74.90,M,"Professional, scientific and technical activities",74,"Other professional, scientific and technical activities",74.9,"Other professional, scientific and technical activities n.e.c.","Other professional, scientific and technical activities n.e.c."
+75.00,M,"Professional, scientific and technical activities",75,Veterinary activities,75.0,Veterinary activities,Veterinary activities
+77.11,N,Administrative and support service activities,77,Rental and leasing activities,77.1,Renting and leasing of motor vehicles,Renting and leasing of cars and light motor vehicles
+77.12,N,Administrative and support service activities,77,Rental and leasing activities,77.1,Renting and leasing of motor vehicles,Renting and leasing of trucks
+77.21,N,Administrative and support service activities,77,Rental and leasing activities,77.2,Renting and leasing of personal and household goods,Renting and leasing of recreational and sports goods
+77.22,N,Administrative and support service activities,77,Rental and leasing activities,77.2,Renting and leasing of personal and household goods,Renting of video tapes and disks
+77.29,N,Administrative and support service activities,77,Rental and leasing activities,77.2,Renting and leasing of personal and household goods,Renting and leasing of other personal and household goods
+77.31,N,Administrative and support service activities,77,Rental and leasing activities,77.3,"Renting and leasing of other machinery, equipment and tangible goods",Renting and leasing of agricultural machinery and equipment
+77.32,N,Administrative and support service activities,77,Rental and leasing activities,77.3,"Renting and leasing of other machinery, equipment and tangible goods",Renting and leasing of construction and civil engineering machinery and equipment
+77.33,N,Administrative and support service activities,77,Rental and leasing activities,77.3,"Renting and leasing of other machinery, equipment and tangible goods",Renting and leasing of office machinery and equipment (including computers)
+77.34,N,Administrative and support service activities,77,Rental and leasing activities,77.3,"Renting and leasing of other machinery, equipment and tangible goods",Renting and leasing of water transport equipment
+77.35,N,Administrative and support service activities,77,Rental and leasing activities,77.3,"Renting and leasing of other machinery, equipment and tangible goods",Renting and leasing of air transport equipment
+77.39,N,Administrative and support service activities,77,Rental and leasing activities,77.3,"Renting and leasing of other machinery, equipment and tangible goods","Renting and leasing of other machinery, equipment and tangible goods n.e.c."
+77.40,N,Administrative and support service activities,77,Rental and leasing activities,77.4,"Leasing of intellectual property and similar products, except copyrighted works","Leasing of intellectual property and similar products, except copyrighted works"
+78.10,N,Administrative and support service activities,78,Employment activities,78.1,Activities of employment placement agencies,Activities of employment placement agencies
+78.20,N,Administrative and support service activities,78,Employment activities,78.2,Temporary employment agency activities,Temporary employment agency activities
+78.30,N,Administrative and support service activities,78,Employment activities,78.3,Other human resources provision,Other human resources provision
+79.11,N,Administrative and support service activities,79,"Travel agency, tour operator and other reservation service and related activities",79.1,Travel agency and tour operator activities,Travel agency activities
+79.12,N,Administrative and support service activities,79,"Travel agency, tour operator and other reservation service and related activities",79.1,Travel agency and tour operator activities,Tour operator activities
+79.90,N,Administrative and support service activities,79,"Travel agency, tour operator and other reservation service and related activities",79.9,Other reservation service and related activities,Other reservation service and related activities
+80.10,N,Administrative and support service activities,80,Security and investigation activities,80.1,Private security activities,Private security activities
+80.20,N,Administrative and support service activities,80,Security and investigation activities,80.2,Security systems service activities,Security systems service activities
+80.30,N,Administrative and support service activities,80,Security and investigation activities,80.3,Investigation activities,Investigation activities
+81.10,N,Administrative and support service activities,81,Services to buildings and landscape activities,81.1,Combined facilities support activities,Combined facilities support activities
+81.21,N,Administrative and support service activities,81,Services to buildings and landscape activities,81.2,Cleaning activities,General cleaning of buildings
+81.22,N,Administrative and support service activities,81,Services to buildings and landscape activities,81.2,Cleaning activities,Other building and industrial cleaning activities
+81.29,N,Administrative and support service activities,81,Services to buildings and landscape activities,81.2,Cleaning activities,Other cleaning activities
+81.30,N,Administrative and support service activities,81,Services to buildings and landscape activities,81.3,Landscape service activities,Landscape service activities
+82.11,N,Administrative and support service activities,82,"Office administrative, office support and other business support activities",82.1,Office administrative and support activities,Combined office administrative service activities
+82.19,N,Administrative and support service activities,82,"Office administrative, office support and other business support activities",82.1,Office administrative and support activities,"Photocopying, document preparation and other specialised office support activities"
+82.20,N,Administrative and support service activities,82,"Office administrative, office support and other business support activities",82.2,Activities of call centres,Activities of call centres
+82.30,N,Administrative and support service activities,82,"Office administrative, office support and other business support activities",82.3,Organisation of conventions and trade shows,Organisation of conventions and trade shows
+82.91,N,Administrative and support service activities,82,"Office administrative, office support and other business support activities",82.9,Business support service activities n.e.c.,Activities of collection agencies and credit bureaus
+82.92,N,Administrative and support service activities,82,"Office administrative, office support and other business support activities",82.9,Business support service activities n.e.c.,Packaging activities
+82.99,N,Administrative and support service activities,82,"Office administrative, office support and other business support activities",82.9,Business support service activities n.e.c.,Other business support service activities n.e.c.
+84.11,O,Public administration and defence; compulsory social security,84,Public administration and defence; compulsory social security,84.1,Administration of the State and the economic and social policy of the community,General public administration activities
+84.12,O,Public administration and defence; compulsory social security,84,Public administration and defence; compulsory social security,84.1,Administration of the State and the economic and social policy of the community,"Regulation of the activities of providing health care, education, cultural services and other social services, except social security"
+84.13,O,Public administration and defence; compulsory social security,84,Public administration and defence; compulsory social security,84.1,Administration of the State and the economic and social policy of the community,Regulation of and contribution to more efficient operation of businesses
+84.21,O,Public administration and defence; compulsory social security,84,Public administration and defence; compulsory social security,84.2,Provision of services to the community as a whole,Foreign affairs
+84.22,O,Public administration and defence; compulsory social security,84,Public administration and defence; compulsory social security,84.2,Provision of services to the community as a whole,Defence activities
+84.23,O,Public administration and defence; compulsory social security,84,Public administration and defence; compulsory social security,84.2,Provision of services to the community as a whole,Justice and judicial activities
+84.24,O,Public administration and defence; compulsory social security,84,Public administration and defence; compulsory social security,84.2,Provision of services to the community as a whole,Public order and safety activities
+84.25,O,Public administration and defence; compulsory social security,84,Public administration and defence; compulsory social security,84.2,Provision of services to the community as a whole,Fire service activities
+84.30,O,Public administration and defence; compulsory social security,84,Public administration and defence; compulsory social security,84.3,Compulsory social security activities,Compulsory social security activities
+85.10,P,Education,85,Education,85.1,Pre-primary education,Pre-primary education
+85.20,P,Education,85,Education,85.2,Primary education,Primary education
+85.31,P,Education,85,Education,85.3,Secondary education,General secondary education
+85.32,P,Education,85,Education,85.3,Secondary education,Technical and vocational secondary education
+85.41,P,Education,85,Education,85.4,Higher education,Post-secondary non-tertiary education
+85.42,P,Education,85,Education,85.4,Higher education,Tertiary education
+85.51,P,Education,85,Education,85.5,Other education,Sports and recreation education
+85.52,P,Education,85,Education,85.5,Other education,Cultural education
+85.53,P,Education,85,Education,85.5,Other education,Driving school activities
+85.59,P,Education,85,Education,85.5,Other education,Other education n.e.c.
+85.60,P,Education,85,Education,85.6,Educational support activities,Educational support activities
+86.10,Q,Human health and social work activities,86,Human health activities,86.1,Hospital activities,Hospital activities
+86.21,Q,Human health and social work activities,86,Human health activities,86.2,Medical and dental practice activities,General medical practice activities
+86.22,Q,Human health and social work activities,86,Human health activities,86.2,Medical and dental practice activities,Specialist medical practice activities
+86.23,Q,Human health and social work activities,86,Human health activities,86.2,Medical and dental practice activities,Dental practice activities
+86.90,Q,Human health and social work activities,86,Human health activities,86.9,Other human health activities,Other human health activities
+87.10,Q,Human health and social work activities,87,Residential care activities,87.1,Residential nursing care activities,Residential nursing care activities
+87.20,Q,Human health and social work activities,87,Residential care activities,87.2,"Residential care activities for mental retardation, mental health and substance abuse","Residential care activities for mental retardation, mental health and substance abuse"
+87.30,Q,Human health and social work activities,87,Residential care activities,87.3,Residential care activities for the elderly and disabled,Residential care activities for the elderly and disabled
+87.90,Q,Human health and social work activities,87,Residential care activities,87.9,Other residential care activities,Other residential care activities
+88.10,Q,Human health and social work activities,88,Social work activities without accommodation,88.1,Social work activities without accommodation for the elderly and disabled,Social work activities without accommodation for the elderly and disabled
+88.91,Q,Human health and social work activities,88,Social work activities without accommodation,88.9,Other social work activities without accommodation,Child day-care activities
+88.99,Q,Human health and social work activities,88,Social work activities without accommodation,88.9,Other social work activities without accommodation,Other social work activities without accommodation n.e.c.
+90.01,R,"Arts, entertainment and recreation",90,"Creative, arts and entertainment activities",90.0,"Creative, arts and entertainment activities",Performing arts
+90.02,R,"Arts, entertainment and recreation",90,"Creative, arts and entertainment activities",90.0,"Creative, arts and entertainment activities",Support activities to performing arts
+90.03,R,"Arts, entertainment and recreation",90,"Creative, arts and entertainment activities",90.0,"Creative, arts and entertainment activities",Artistic creation
+90.04,R,"Arts, entertainment and recreation",90,"Creative, arts and entertainment activities",90.0,"Creative, arts and entertainment activities",Operation of arts facilities
+91.01,R,"Arts, entertainment and recreation",91,"Libraries, archives, museums and other cultural activities",91.0,"Libraries, archives, museums and other cultural activities",Library and archives activities
+91.02,R,"Arts, entertainment and recreation",91,"Libraries, archives, museums and other cultural activities",91.0,"Libraries, archives, museums and other cultural activities",Museums activities
+91.03,R,"Arts, entertainment and recreation",91,"Libraries, archives, museums and other cultural activities",91.0,"Libraries, archives, museums and other cultural activities",Operation of historical sites and buildings and similar visitor attractions
+91.04,R,"Arts, entertainment and recreation",91,"Libraries, archives, museums and other cultural activities",91.0,"Libraries, archives, museums and other cultural activities",Botanical and zoological gardens and nature reserves activities
+92.00,R,"Arts, entertainment and recreation",92,Gambling and betting activities,92.0,Gambling and betting activities,Gambling and betting activities
+93.11,R,"Arts, entertainment and recreation",93,Sports activities and amusement and recreation activities,93.1,Sports activities,Operation of sports facilities
+93.12,R,"Arts, entertainment and recreation",93,Sports activities and amusement and recreation activities,93.1,Sports activities,Activities of sport clubs
+93.13,R,"Arts, entertainment and recreation",93,Sports activities and amusement and recreation activities,93.1,Sports activities,Fitness facilities
+93.19,R,"Arts, entertainment and recreation",93,Sports activities and amusement and recreation activities,93.1,Sports activities,Other sports activities
+93.21,R,"Arts, entertainment and recreation",93,Sports activities and amusement and recreation activities,93.2,Amusement and recreation activities,Activities of amusement parks and theme parks
+93.29,R,"Arts, entertainment and recreation",93,Sports activities and amusement and recreation activities,93.2,Amusement and recreation activities,Other amusement and recreation activities
+94.11,S,Other service activities,94,Activities of membership organisations,94.1,"Activities of business, employers and professional membership organisations",Activities of business and employers membership organisations
+94.12,S,Other service activities,94,Activities of membership organisations,94.1,"Activities of business, employers and professional membership organisations",Activities of professional membership organisations
+94.20,S,Other service activities,94,Activities of membership organisations,94.2,Activities of trade unions,Activities of trade unions
+94.91,S,Other service activities,94,Activities of membership organisations,94.9,Activities of other membership organisations,Activities of religious organisations
+94.92,S,Other service activities,94,Activities of membership organisations,94.9,Activities of other membership organisations,Activities of political organisations
+94.99,S,Other service activities,94,Activities of membership organisations,94.9,Activities of other membership organisations,Activities of other membership organisations n.e.c.
+95.11,S,Other service activities,95,Repair of computers and personal and household goods,95.1,Repair of computers and communication equipment,Repair of computers and peripheral equipment
+95.12,S,Other service activities,95,Repair of computers and personal and household goods,95.1,Repair of computers and communication equipment,Repair of communication equipment
+95.21,S,Other service activities,95,Repair of computers and personal and household goods,95.2,Repair of personal and household goods,Repair of consumer electronics
+95.22,S,Other service activities,95,Repair of computers and personal and household goods,95.2,Repair of personal and household goods,Repair of household appliances and home and garden equipment
+95.23,S,Other service activities,95,Repair of computers and personal and household goods,95.2,Repair of personal and household goods,Repair of footwear and leather goods
+95.24,S,Other service activities,95,Repair of computers and personal and household goods,95.2,Repair of personal and household goods,Repair of furniture and home furnishings
+95.25,S,Other service activities,95,Repair of computers and personal and household goods,95.2,Repair of personal and household goods,"Repair of watches, clocks and jewellery"
+95.29,S,Other service activities,95,Repair of computers and personal and household goods,95.2,Repair of personal and household goods,Repair of other personal and household goods
+96.01,S,Other service activities,96,Other personal service activities,96.0,Other personal service activities,Washing and (dry-)cleaning of textile and fur products
+96.02,S,Other service activities,96,Other personal service activities,96.0,Other personal service activities,Hairdressing and other beauty treatment
+96.03,S,Other service activities,96,Other personal service activities,96.0,Other personal service activities,Funeral and related activities
+96.04,S,Other service activities,96,Other personal service activities,96.0,Other personal service activities,Physical well-being activities
+96.09,S,Other service activities,96,Other personal service activities,96.0,Other personal service activities,Other personal service activities n.e.c.
+97.00,T,Activities of households as employers; undifferentiated goods- and services-producing activities of households for own use,97,Activities of households as employers of domestic personnel,97.0,Activities of households as employers of domestic personnel,Activities of households as employers of domestic personnel
+98.10,T,Activities of households as employers; undifferentiated goods- and services-producing activities of households for own use,98,Undifferentiated goods- and services-producing activities of private households for own use,98.1,Undifferentiated goods-producing activities of private households for own use,Undifferentiated goods-producing activities of private households for own use
+98.20,T,Activities of households as employers; undifferentiated goods- and services-producing activities of households for own use,98,Undifferentiated goods- and services-producing activities of private households for own use,98.2,Undifferentiated service-producing activities of private households for own use,Undifferentiated service-producing activities of private households for own use
+99.00,U,Activities of extraterritorial organisations and bodies,99,Activities of extraterritorial organisations and bodies,99.0,Activities of extraterritorial organisations and bodies,Activities of extraterritorial organisations and bodies

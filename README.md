@@ -1,5 +1,7 @@
 # Bulgaria EU funds database
 
+Last reviewed against the pipeline and database: **14 October 2026**.
+
 This project brings together information about organisations involved in the
 **Programme "Competitiveness and Innovation in Enterprises" 2021–2027** in Bulgaria (programme `8010785`).
 It is part of the Bulgaria data case study for the DG REGIO partnership.
@@ -252,14 +254,33 @@ This lets you connect a company's profile to its projects without matching names
 
 ### What is saved?
 
+The table below lists columns stored in `commercial_profiles`. **Company legal
+status is also saved**, but the UMIS importer stores it in the linked `entities`
+table because it comes from the official UMIS beneficiary classification.
+It is separate from the synthetic `commercial_profiles.legal_form` field.
+
+| Linked field in `entities` | Meaning and current source |
+| --- | --- |
+| `company_legal_status` | Official UMIS `Public` or `Private`; NULL when unknown or conflicting. Confirmed Public entities are excluded from employment tracking. |
+| `company_legal_status_review` | Review flag for conflicting official Public/Private records. The entity remains included with unknown status. |
+
+Join `commercial_profiles.entity_id` to `entities.entity_id` to access these fields
+alongside a company profile. See [the classification rules](#official-legal-status-and-employment-population).
+
+**Columns stored in `commercial_profiles`:**
+
 | Columns | Meaning and current source |
 | --- | --- |
 | `entity_id`, `registry_identifier` | The link to the UMIS entity and its organisation identifier. |
 | `registered_name` | The UMIS name, with a synthetic fallback if missing. |
 | `registered_municipality`, `registered_address` | The UMIS location, with synthetic fallbacks where missing. |
 | `legal_form` | The company's legal form; currently synthetic. |
-| `economic_activity_code` | A randomly assigned NACE Rev. 2 code, stored as text. |
-| `subject_of_activity` | The official English description matching that code; a synthetic substitute for the registered activity text. |
+| `economic_activity_code` | The unchanged synthetic four-digit NACE Rev. 2 class code, such as `25.11`, stored as text. |
+| `subject_of_activity` | Official English description of the class's section; the default broad dashboard grouping. |
+| `nace_section_code`, `nace_section` | Section letter and official label, for example `C` / Manufacturing. `subject_of_activity` uses this label. |
+| `nace_division_code`, `nace_division` | Two-digit division code and official label, retained for drill-down. |
+| `nace_group_code`, `nace_group` | Three-digit group code and official label, for example `25.1`. |
+| `nace_class` | Official detailed description of `economic_activity_code`, retained for drill-down. |
 | `capital_amount`, `capital_currency` | Registered capital and its currency; currently synthetic. |
 | `lookup_status` | Whether the identifier can be used by the current test source. |
 | `retrieved_at` | When the profile was last refreshed. |
@@ -269,8 +290,29 @@ Activity assignments use the 615 classes in the bundled
 Each organisation keeps the same assignment across reruns. The codes and labels
 are official, but their assignment to organisations is random and does not describe
 those organisations' real activities. This is a test distribution, not a model of
-the programme's sector mix. The existing database gains `subject_of_activity`
-automatically when the commercial pipeline runs.
+the programme's sector mix.
+
+### Activity granularity in the dashboard
+
+The default `subject_of_activity` now uses **sections** (21 categories), rather
+than detailed classes (615). The bundled official `nace_rev2_hierarchy.csv` also
+provides **divisions** (88), **groups** (272) and class descriptions. Its source URL,
+retrieval timestamp and source checksum are recorded in
+`commercial_registry/nace_rev2_hierarchy_source.json`.
+
+Existing synthetic class assignments are preserved. Broader categories are their
+actual NACE parents, not newly generated activities. Older profiles gain the new
+fields automatically; `economic_activity_code` continues to store the class code.
+Section, division and group codes remain text, preserving leading zeros.
+
+After copying the updated SQLite file, refresh Power BI. Visuals and slicers using
+`subject_of_activity` will show section labels. To enable drill-down, create a
+hierarchy in `commercial_profiles` using
+`nace_section` → `nace_division` → `nace_group` → `nace_class`.
+Load the new columns through Power Query and apply the changes if they are not yet
+visible in the model. The pipeline does not edit the report's field parameter or
+create the Power BI hierarchy automatically. The labels are official, but the
+entity-to-class assignment is still synthetic at every level.
 
 Registered capital is intended to come from RegiX field `00310`. Paid-in capital
 is a different field (`00320`) and is not included. Amounts are stored as decimal
@@ -594,9 +636,16 @@ python3 -m compileall -q eumis shared_database commercial_registry employment_re
 ```
 
 This checks syntax only, not import completeness, population counts or runtime
-behaviour. The current checkout contains no test directories, so the older
-`unittest discover -s .../tests` commands are not applicable. Successful pipeline
-runs perform their own source, integrity and foreign-key checks before publication.
+behaviour. Run the NACE hierarchy and profile-migration tests with:
+
+```sh
+python3 -m unittest discover -s commercial_registry/tests -v
+```
+
+These checks cover every class's parent codes, the four hierarchy levels, missing
+and invalid codes, stable synthetic assignments and upgrades of existing profiles.
+Other former module test directories are not present in this checkout. Successful
+pipeline runs also perform source, integrity and foreign-key checks before publication.
 
 Source documentation:
 

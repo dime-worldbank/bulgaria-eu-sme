@@ -1,0 +1,12 @@
+{
+  "classification": "NACE Rev. 2",
+  "source_url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/codelist/ESTAT/nace_r2?format=TSV",
+  "retrieved_at": "2026-10-14T15:17:51.345058+00:00",
+  "source_sha256": "5553f59fbc4090e65bf65a7d2557c34e0d17d89cccbbacd27440b06c8958eff7",
+  "levels": {
+    "sections": 21,
+    "divisions": 88,
+    "groups": 272,
+    "classes": 615
+  }
+}
