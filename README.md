@@ -60,8 +60,13 @@ entity employment history, imports the NSI district series, then translates the 
 
 The UMIS download opens the public Open Data page first and keeps that session
 for the API and priority-axis requests. Direct API requests can otherwise receive
-an HTML "Request Rejected" page, even with HTTP status 200. Such pages are saved
-for diagnosis and rejected as data; their support ID is included in the error.
+an HTML "Request Rejected" page, even with HTTP status 200. Priority searches and
+exports also send their referring portal page. Explicit "Request Rejected" responses
+use the same bounded retry policy as temporary network failures (three attempts by
+default). Each downloaded attempt is archived separately and recorded in the
+receipts. Persistent rejections still stop the run, with the support ID in the
+error; no HTML page is accepted as programme data. An ordinary unexpected HTML
+page fails immediately rather than being treated as a temporary rejection.
 HTTPS certificate checks stay enabled, and session cookies are not written to logs.
 
 To rebuild everything as on a first run:

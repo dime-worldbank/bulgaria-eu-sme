@@ -162,9 +162,9 @@ def fetch_priorities(client: Client) -> dict:
             LOG.info("AXIS name=%s projects=0; portal confirms no procedures", axis["name"])
             continue
         search = f"{BASE}/en/{PROGRAMME_ID}/0/Project/Search?" + urlencode({"Prior": axis["token"], "showRes": "True"})
-        page = client.get(search, f"axis-{axis['id']}-search.html", "text/html")
+        page = client.get(search, f"axis-{axis['id']}-search.html", "text/html", referer=source)
         url, expected = export_link(page, axis["token"])
-        body = client.get(url, f"axis-{axis['id']}.xml", "application/xml")
+        body = client.get(url, f"axis-{axis['id']}.xml", "application/xml", referer=search)
         ids = parse_membership(body, axis["name"])
         for key, value in parse_statuses(body).items():
             if key in statuses and statuses[key] != value:

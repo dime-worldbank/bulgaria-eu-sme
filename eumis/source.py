@@ -28,6 +28,10 @@ class DataError(ValueError):
     pass
 
 
+class RequestRejected(DataError):
+    """The public site returned a rejection page instead of the requested data."""
+
+
 # Use UTC timestamps so logs can be compared across computers.
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -93,11 +97,14 @@ class Client:
         return self._opener
 
     # Download one response, archive it, and retry temporary connection problems.
-    def get(self, url: str, name: str, accept: str) -> bytes:
-        request = urllib.request.Request(url, headers={
+    def get(self, url: str, name: str, accept: str, *, referer: str | None = None) -> bytes:
+        headers = {
             "Accept": accept,
             "User-Agent": "Bulgaria-EU-Funds-Research/0.1",
-        })
+        }
+        if referer is not None:
+            headers["Referer"] = referer
+        request = urllib.request.Request(url, headers=headers)
         for attempt in range(1, self.attempts + 1):
             started = time.monotonic()
             LOG.info("GET %s attempt=%s", url, attempt)
@@ -113,17 +120,26 @@ class Client:
                         "elapsed_seconds": round(time.monotonic() - started, 3),
                         "source_headers": {k: v for k, v in response.headers.items()
                                            if k.lower() in {"date", "etag", "last-modified", "x-generated-at", "x-total-projects", "x-total-contracts", "x-total-entities"}},
-                        **archive(body, self.directory / (name + ".gz")),
+                        # Keep earlier rejected responses when a later retry succeeds.
+                        **archive(body, self.directory / (name + (f".attempt-{attempt}" if attempt > 1 else "") + ".gz")),
                     }
+                    receipt["attempt"] = attempt
                 self.receipts.append(receipt)
                 LOG.info("RESPONSE %s", dumps(receipt))
                 # Some website errors arrive with a success status; check the content too.
-                if b"Request Rejected" in body[:2048] or b"<html" in body[:512].lower() and "text/html" not in accept:
+                if b"request rejected" in body[:2048].lower():
                     support = re.search(rb"support ID is:\s*<?([0-9]+)", body[:4096], re.I)
                     reference = f" Support ID: {support.group(1).decode('ascii')}." if support else ""
-                    raise DataError("The site returned an HTML rejection/error page, not data; response archived."
-                                    + reference)
+                    raise RequestRejected("The site returned an HTML rejection/error page, not data; response archived."
+                                          + reference)
+                if b"<html" in body[:512].lower() and "text/html" not in accept:
+                    raise DataError("The site returned an unexpected HTML page, not data; response archived.")
                 return body
+            except RequestRejected as exc:
+                LOG.warning("Request rejected by the site: %s", exc)
+                if attempt == self.attempts:
+                    raise
+                delay = 2 ** attempt
             except urllib.error.HTTPError as exc:
                 LOG.warning("HTTP status=%s url=%s", exc.code, url)
                 # Retry only temporary server errors or requests that were rate limited.
