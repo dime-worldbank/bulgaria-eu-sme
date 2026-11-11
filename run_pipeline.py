@@ -46,7 +46,7 @@ def backup_database(source, destination):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Update the shared database, including official NSI district employment, with English translation enabled by default. Entity registry data remains synthetic.')
+    parser = argparse.ArgumentParser(description='Update the shared database, including official NSI district employment, with English translation enabled by default. Entity registry data remains mock.')
     source_mode = parser.add_mutually_exclusive_group()
     source_mode.add_argument('--skip-umis', action='store_true',
                         help='Use the UMIS data already in combined.sqlite and update the registries')
@@ -72,8 +72,8 @@ def main(argv=None):
     candidate = staging/'combined.sqlite'
     steps = [
         ('Update shared database', 'shared_database', '--database', str(candidate)),
-        ('Refresh commercial profiles', 'commercial_registry', '--umis-db', str(candidate), '--database', str(candidate), '--mode', 'synthetic'),
-        ('Update employment history', 'employment_registry', '--umis-db', str(candidate), '--database', str(candidate), '--mode', 'synthetic'),
+        ('Refresh commercial profiles', 'commercial_registry', '--umis-db', str(candidate), '--database', str(candidate), '--mode', 'mock'),
+        ('Update employment history', 'employment_registry', '--umis-db', str(candidate), '--database', str(candidate), '--mode', 'mock'),
         ('Refresh NSI district employment', 'territorial_statistics', '--database', str(candidate), '--archive-dir', str(staging/'territorial_statistics')),
     ]
     if not args.fresh:
@@ -95,7 +95,7 @@ def main(argv=None):
     handler.setFormatter(formatter)
     logger.addHandler(handler)
     try:
-        logger.info('START run=%s fresh=%s skip_umis=%s skip_translation=%s; registry mode=synthetic',
+        logger.info('START run=%s fresh=%s skip_umis=%s skip_translation=%s; registry mode=mock',
                     run_id, args.fresh, args.skip_umis, args.skip_translation)
         if args.skip_translation:
             logger.info('SKIPPED step=translation; requested by --skip-translation')

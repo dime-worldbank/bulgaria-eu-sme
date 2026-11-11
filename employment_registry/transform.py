@@ -111,4 +111,4 @@ def apply_privacy(row, minimum):
         row.update({name: None for name in METRICS})
         row['hours_distribution'] = None
         return 'suppressed'
-    return 'synthetic_only'
+    return 'mock_only'

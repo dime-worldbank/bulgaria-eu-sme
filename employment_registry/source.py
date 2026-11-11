@@ -9,7 +9,7 @@ from .runtime import RegistryError
 
 OPERATION = 'TechnoLogica.RegiX.NRAEmploymentContractsAdapter.APIService.INRAEmploymentContractsAPI.GetEmploymentContracts'
 DOCUMENTATION = 'https://info-regix.egov.bg/public/administrations/NRA/registries/operations/TechnoLogica.RegiX.NRAEmploymentContractsAdapter.APIService.INRAEmploymentContractsAPI/GetEmploymentContracts'
-GENERATOR_VERSION = 'employment-synthetic-v1'
+GENERATOR_VERSION = 'employment-mock-v1'
 
 
 @dataclass(repr=False)
@@ -37,7 +37,7 @@ class EmploymentSource(Protocol):
     def fetch_page(self, identifier: str, as_of_date: date, page: int, size: int) -> ContractPage: ...
 
 
-class SyntheticSource:
+class MockSource:
     def __init__(self, seed=2023):
         self.seed = seed
 
@@ -53,12 +53,12 @@ class SyntheticSource:
             code = ('001', '001', '001', '002', '003', '004', '001', '019')[(number + person + extra) % 8]
             unit, hours = (('1', '8'), ('1', '4'), ('1', '7'), ('2', '40'), ('2', '20'), (None, None))[(person + number + extra) % 6]
             records.append({'ContractorBulstat': identifier,
-                            'IndividualEIK': f'SYNTHETIC-PERSON-{number}-{person}',
-                            'IndividualNames': 'SYNTHETIC PERSON - NEVER STORE',
+                            'IndividualEIK': f'MOCK-PERSON-{number}-{person}',
+                            'IndividualNames': 'MOCK PERSON - NEVER STORE',
                             'ContractGroundsCode': code, 'CodeHours': unit, 'WorkingHours': hours,
                             'BeginDate': '2023-01-01', 'EndDate': None})
             # Real RegiX relationship keys and amendment handling still need verification.
-            keys.append(f'SYNTHETIC-RELATIONSHIP-{number}-{person}-{extra}')
+            keys.append(f'MOCK-RELATIONSHIP-{number}-{person}-{extra}')
         return ContractPage(identifier, as_of_date.isoformat(), page, size, records, keys,
                             (page + 1) * size >= len(contract_specs),
                             datetime.now(timezone.utc).isoformat(), len(contract_specs))
@@ -66,4 +66,4 @@ class SyntheticSource:
 
 class LiveSource:
     def __init__(self):
-        raise RegistryError('Live RegiX access is not enabled. First verify authorisation, the gateway and XML contract, historical coverage, pagination, relationship identity, and the privacy rules. Use --mode synthetic for test data.')
+        raise RegistryError('Live RegiX access is not enabled. First verify authorisation, the gateway and XML contract, historical coverage, pagination, relationship identity, and the privacy rules. Use --mode mock for test data.')

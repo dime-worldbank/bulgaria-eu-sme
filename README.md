@@ -12,7 +12,7 @@ are ERDF-funded; there are no JTF projects.
 > **What is real and what isn't.** Projects, organisations, contracts, priority
 > axes and legal status come from the live UMIS portal. District employment comes
 > from the national statistics office (NSI). Company profiles and entity-level
-> employment are **synthetic placeholders** until RegiX access is set up: profiles
+> employment are **mock placeholders** until RegiX access is set up: profiles
 > reuse UMIS names and addresses and fill the remaining fields with generated
 > values, and employment figures are generated in full.
 
@@ -23,8 +23,8 @@ The repository has four pipelines, all writing to the same database:
 | Folder | Adds | Source |
 | --- | --- | --- |
 | `eumis/` | Projects, organisations, contracts, priority axes, beneficiary legal status | UMIS open data (live) |
-| `commercial_registry/` | One company profile per organisation | UMIS details + synthetic fields |
-| `employment_registry/` | Monthly headcount and contract counts per organisation | Synthetic |
+| `commercial_registry/` | One company profile per organisation | UMIS details + mock fields |
+| `employment_registry/` | Monthly headcount and contract counts per organisation | Mock |
 | `territorial_statistics/` | Month-end employment for Bulgaria's 28 districts | NSI time-series workbook (live) |
 
 `shared_database/` merges them and `translation/` translates the Bulgarian text into
@@ -69,7 +69,7 @@ Options:
 | --- | --- |
 | `--skip-translation` | Leave newly downloaded text in Bulgarian. Text already translated stays translated, so the result may be mixed. |
 | `--skip-umis` | Reuse the UMIS data already in the database and update everything else. Needs a database from an earlier full run; it does not fetch new legal statuses. |
-| `--fresh` | Rebuild from scratch, regenerating all synthetic history. The existing database is backed up to `data/backups/` first. Can't be combined with `--skip-umis`. |
+| `--fresh` | Rebuild from scratch, regenerating all mock history. The existing database is backed up to `data/backups/` first. Can't be combined with `--skip-umis`. |
 
 `--skip-umis` and `--skip-translation` can be used together. A normal update refuses
 a database built for a different programme; use `--fresh` to switch.
@@ -110,8 +110,8 @@ Session cookies are not logged.
 | `entities` | Every organisation in UMIS, with `company_legal_status` and `company_legal_status_review`. Public entities are kept here. |
 | `projects` | Projects, their beneficiary, funding and priority axes. |
 | `contract_records` | Contracts as reported by UMIS. |
-| `commercial_profiles` | One current profile per organisation (synthetic apart from UMIS name and address). |
-| `employment_snapshots` | Monthly employment per eligible organisation (synthetic). |
+| `commercial_profiles` | One current profile per organisation (mock apart from UMIS name and address). |
+| `employment_snapshots` | Monthly employment per eligible organisation (mock). |
 | `district_employment` | NSI employment per district and month (official). |
 
 There are also two views: `entity_projects` (organisation–project links, excluding
@@ -172,22 +172,22 @@ change with the data; the pipeline doesn't depend on them.
 `commercial_registry/` writes one row per organisation to `commercial_profiles`,
 linked to `entities` by `entity_id`. `registry_identifier` is the ID to be used for
 the RegiX lookup once it exists. Legal status isn't stored here: it comes from
-UMIS and lives on `entities` (see above). The synthetic `legal_form` column is a
+UMIS and lives on `entities` (see above). The mock `legal_form` column is a
 separate, generated value.
 
 | Columns | Notes |
 | --- | --- |
 | `entity_id`, `registry_identifier` | Link to `entities` and the organisation's identifier |
-| `registered_name` | From UMIS; synthetic if missing |
-| `registered_municipality`, `registered_address` | From UMIS; synthetic if missing |
-| `legal_form` | Synthetic |
-| `economic_activity_code` | NACE Rev. 2 class code (e.g. `25.11`), as text; synthetic assignment |
+| `registered_name` | From UMIS; mock if missing |
+| `registered_municipality`, `registered_address` | From UMIS; mock if missing |
+| `legal_form` | Mock |
+| `economic_activity_code` | NACE Rev. 2 class code (e.g. `25.11`), as text; mock assignment |
 | `subject_of_activity` | Official English label of the NACE section; the default dashboard grouping |
 | `nace_section_code`, `nace_section` | e.g. `C` / Manufacturing |
 | `nace_division_code`, `nace_division` | Two-digit division |
 | `nace_group_code`, `nace_group` | Three-digit group, e.g. `25.1` |
 | `nace_class` | Official description of `economic_activity_code` |
-| `capital_amount`, `capital_currency` | Registered capital; synthetic |
+| `capital_amount`, `capital_currency` | Registered capital; mock |
 | `lookup_status` | Whether the test source accepts the identifier (`ok` doesn't mean a real registry match) |
 | `retrieved_at` | Last refresh time |
 
@@ -213,7 +213,7 @@ itself.
 To refresh just the profiles:
 
 ```sh
-python3 -m commercial_registry --mode synthetic
+python3 -m commercial_registry --mode mock
 ```
 
 The live source will be RegiX **GetActualStateV3**, which isn't implemented yet.
@@ -222,7 +222,7 @@ fields.
 
 ## Employment Registry
 
-`employment_registry/` writes synthetic monthly figures to `employment_snapshots`
+`employment_registry/` writes mock monthly figures to `employment_snapshots`
 for every non-Public organisation linked to a project as beneficiary, partner,
 contractor or subcontractor.
 
@@ -270,7 +270,7 @@ why. Treat these rows as missing data, not as zero employees.
 
 ### Privacy
 
-Only organisation-level totals are stored. The synthetic generator uses fictional
+Only organisation-level totals are stored. The mock generator uses fictional
 employee IDs to count distinct people, but no names, IDs, hashes, salaries or raw
 responses reach the database or the logs. There is an optional small-count
 suppression threshold (off by default). Rules for real personal data still need
@@ -305,9 +305,9 @@ no current project, so they have no funding source.
 ### Running it on its own
 
 ```sh
-python3 -m employment_registry --mode synthetic                                     # all missing months
-python3 -m employment_registry --mode synthetic --month 2026-09                     # one month
-python3 -m employment_registry --mode synthetic --from-month 2023-01 --through 2023-12
+python3 -m employment_registry --mode mock                                     # all missing months
+python3 -m employment_registry --mode mock --month 2026-09                     # one month
+python3 -m employment_registry --mode mock --from-month 2023-01 --through 2023-12
 ```
 
 Add `--refresh` to recalculate months that already exist. The live source will be
@@ -330,7 +330,7 @@ districts are `NULL`.
 
 In Power BI, filter both series through shared Calendar and Districts tables. The
 NSI figures cover each whole district and ignore legal status, funding or sector.
-Entity employment is synthetic, so comparisons between the two say nothing about
+Entity employment is mock, so comparisons between the two say nothing about
 the effect of funding.
 
 If the NSI site is down during a normal update, the last validated series is kept
@@ -360,8 +360,8 @@ See [translation/README.md](translation/README.md).
 | Command | Does |
 | --- | --- |
 | `python3 -m shared_database` | Checks the shared file and applies schema upgrades (no downloads) |
-| `python3 -m commercial_registry --mode synthetic` | Refreshes company profiles |
-| `python3 -m employment_registry --mode synthetic` | Adds missing employment months |
+| `python3 -m commercial_registry --mode mock` | Refreshes company profiles |
+| `python3 -m employment_registry --mode mock` | Adds missing employment months |
 | `python3 -m territorial_statistics` | Refreshes NSI district employment |
 | `python3 -m translation` | Translates remaining Bulgarian text |
 
@@ -439,5 +439,5 @@ Full runs check the sources, integrity and foreign keys before publishing.
 - [RegiX Employment Registry: GetEmploymentContracts](https://info-regix.egov.bg/public/administrations/NRA/registries/operations/TechnoLogica.RegiX.NRAEmploymentContractsAdapter.APIService.INRAEmploymentContractsAPI/GetEmploymentContracts)
 
 Before RegiX is switched on, the access arrangements, response formats, history
-coverage and privacy rules all need to be confirmed. Synthetic history should be
+coverage and privacy rules all need to be confirmed. Mock history should be
 kept apart from any live data.

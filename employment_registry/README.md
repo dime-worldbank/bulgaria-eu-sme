@@ -1,7 +1,7 @@
 # Employment Registry pipeline
 
 ```sh
-python3 -m employment_registry --mode synthetic
+python3 -m employment_registry --mode mock
 ```
 
 Output: `data/combined.sqlite`, table `employment_snapshots`.
@@ -42,7 +42,7 @@ Current incomplete months are rejected. Successful existing rows are skipped
 unless `--refresh` is specified.
 
 A normal later run adds one row per tracked entity for each newly completed month.
-It also fills gaps, so missing a scheduled run does not break the synthetic history.
+It also fills gaps, so missing a scheduled run does not break the mock history.
 No scheduler has been installed. Use `--month YYYY-MM` to process a particular
 month, or `--from-month YYYY-MM --through YYYY-MM` for a range.
 
@@ -97,13 +97,13 @@ causal funding effect.
 Missing/unsupported organisation identifiers produce a row with NULL measures and
 an explicit `snapshot_status`. Each row keeps the reference date, source report
 timestamp, retrieval time and privacy status. Generation metadata is not stored
-in the table. All employment figures are currently synthetic.
+in the table. All employment figures are currently mock.
 The fixed mapping is a conservative development rule; code lists for each historical
 period must be confirmed before enabling live mode.
 
 ## Personal information
 
-Transient synthetic records have fictional employee tokens. The aggregator uses
+Transient mock records have fictional employee tokens. The aggregator uses
 those only to count distinct employees and then returns organisation-level summaries.
 No employee table, raw payload file, salary, employee name, employee ID or hashed
 employee ID is written. Source exceptions are not printed or copied into logs.
@@ -115,7 +115,7 @@ processing requires an approved deployment environment and authorised access.
 For an optional suppression demonstration on an existing month:
 
 ```sh
-python3 -m employment_registry --mode synthetic --month 2026-09 \
+python3 -m employment_registry --mode mock --month 2026-09 \
   --min-cell-size 5 --refresh
 ```
 

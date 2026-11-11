@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .project_links import PROJECT_LINKS_SQL
 from .runtime import ROOT, RegistryError, fingerprint, now, read_entities, run_log, save_row, transaction
-from .source import DOCUMENTATION, LiveSource, SyntheticSource
+from .source import DOCUMENTATION, LiveSource, MockSource
 from .transform import METRICS, aggregate, apply_privacy
 
 
@@ -78,7 +78,7 @@ def observation_starts(path):
 
 
 def run(args, source=None):
-    if args.mode != 'synthetic':
+    if args.mode != 'mock':
         LiveSource()
     dates = reference_dates(args)
     database = args.database.resolve()
@@ -124,7 +124,7 @@ def run(args, source=None):
         entities = [entity for entity in entities if entity[0] in starts]
         manifest['tracked_entities'] = len(entities)
         manifest['observation_rule'] = 'Six calendar months before the earliest linked project across all roles, no earlier than January 2023; continue after project end and retain saved windows for former participants.'
-        source = source or SyntheticSource(2023)
+        source = source or MockSource(2023)
         totals = Counter()
         with transaction(database, Path(__file__).with_name('schema.sql')) as db:
             # Power BI can read this view without expanding the stored five-table model.
@@ -169,7 +169,7 @@ def run(args, source=None):
                         privacy = apply_privacy(row, args.min_cell_size)
                         status = 'ok'
                     row.update(entity_id=entity_id, registry_identifier=identifier, as_of_date=reference.isoformat(),
-                               snapshot_status=status, privacy_status=('available' if privacy == 'synthetic_only' else privacy),
+                               snapshot_status=status, privacy_status=('available' if privacy == 'mock_only' else privacy),
                                retrieved_at=now())
                     save_row(db, 'employment_snapshots', row, ['entity_id', 'as_of_date'])
                     month_counts['updated' if old else 'inserted'] += 1
@@ -181,13 +181,13 @@ def run(args, source=None):
                 log.info('MONTH %s %s', reference.isoformat(), dict(month_counts))
             manifest['stored_snapshots'] = db.execute('SELECT count(*) FROM employment_snapshots').fetchone()[0]
             manifest['processed'] = dict(totals)
-        log.info('COMMITTED %s snapshots; synthetic figures', manifest['stored_snapshots'])
+        log.info('COMMITTED %s snapshots; mock figures', manifest['stored_snapshots'])
     return database
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Monthly employment history (synthetic until RegiX access and privacy rules are verified).')
-    parser.add_argument('--mode', choices=('synthetic', 'live'), required=True)
+    parser = argparse.ArgumentParser(description='Monthly employment history (mock until RegiX access and privacy rules are verified).')
+    parser.add_argument('--mode', choices=('mock', 'live'), required=True)
     parser.add_argument('--umis-db', type=Path, default=ROOT / 'data/combined.sqlite')
     parser.add_argument('--database', type=Path, default=ROOT / 'data/combined.sqlite')
     parser.add_argument('--from-month', dest='start', default='2023-01')
@@ -195,7 +195,7 @@ def main(argv=None):
     parser.add_argument('--month', help='Process only this completed month, YYYY-MM')
     parser.add_argument('--refresh', action='store_true', help='Recalculate existing rows for the requested months')
     parser.add_argument('--page-size', type=int, default=100)
-    parser.add_argument('--min-cell-size', type=int, default=0, help='Synthetic suppression demonstration; 0 disables it, or choose 2 or more')
+    parser.add_argument('--min-cell-size', type=int, default=0, help='Mock suppression demonstration; 0 disables it, or choose 2 or more')
     args = parser.parse_args(argv)
     if not 1 <= args.page_size <= 1000 or args.min_cell_size < 0 or args.min_cell_size == 1:
         parser.error('page-size must be 1..1000; min-cell-size must be 0 or at least 2')
@@ -203,7 +203,7 @@ def main(argv=None):
         parser.error('Use --month alone, or --from-month with --through')
     try:
         database = run(args)
-        print(f'SYNTHETIC employment snapshots ready: {database}')
+        print(f'MOCK employment snapshots ready: {database}')
         return 0
     except RegistryError as exc:
         print(f'Employment pipeline failed: {exc}')

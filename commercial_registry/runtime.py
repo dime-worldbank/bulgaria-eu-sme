@@ -38,7 +38,7 @@ def read_entities(path):
         if not isinstance(entity_id, str) or not entity_id:
             raise RegistryError('The UMIS entity list contains an invalid entity ID.')
         identifier = uin.strip() if isinstance(uin, str) else ''
-        # This is a synthetic-data eligibility filter, not official identity validation.
+        # This is a mock-data eligibility filter, not official identity validation.
         if not identifier:
             identifier, status = None, 'missing_identifier'
         elif not re.fullmatch(r'(?:[0-9]{9}|[0-9]{13})', identifier):
@@ -64,9 +64,9 @@ def run_log(database, pipeline, details):
     handler.setFormatter(formatter)
     logger.addHandler(handler)
     manifest = {'pipeline': pipeline, 'run_id': folder.name, 'started_at': now(),
-                'mode': 'synthetic', 'database': str(database.resolve()),
+                'mode': 'mock', 'database': str(database.resolve()),
                 'status': 'running', **details}
-    logger.info('START synthetic run %s', folder.name)
+    logger.info('START mock run %s', folder.name)
     try:
         yield manifest, logger
         manifest['status'] = 'success'

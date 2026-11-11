@@ -10,7 +10,7 @@ from .activity import activity_fields
 
 OPERATION = 'TechnoLogica.RegiX.AVTRAdapter.APIService.ITRAPI.GetActualStateV3'
 DOCUMENTATION = 'https://info-regix.egov.bg/public/administrations/AV/registries/operations/TechnoLogica.RegiX.AVTRAdapter.APIService.ITRAPI/GetActualStateV3'
-GENERATOR_VERSION = 'commercial-synthetic-v2'
+GENERATOR_VERSION = 'commercial-mock-v2'
 NACE_VERSION = 'NACE Rev. 2'
 NACE_SOURCE = 'https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/codelist/ESTAT/nace_r2?format=TSV'
 FIELDS = ('00010', '00020', '00030', '00050', '00060', '00061', '00310')
@@ -26,7 +26,7 @@ class ProfileSource(Protocol):
     def fetch(self, identifier: str) -> dict: ...
 
 
-class SyntheticSource:
+class MockSource:
     def __init__(self, seed=2023):
         self.seed = seed
         # Keep the official code and label together. No download is needed at runtime.
@@ -42,12 +42,12 @@ class SyntheticSource:
         code, _ = self.activities[activity_number % len(self.activities)]
         # The code and description are official; assigning them to this entity is fictional.
         return {'registry_identifier': identifier,
-                'registered_name': f'SYNTHETIC organisation {number % 1000000:06d}',
+                'registered_name': f'MOCK organisation {number % 1000000:06d}',
                 'legal_form': ('EOOD', 'OOD', 'EAD')[number % 3],
                 'economic_activity_code': code,
                 **activity_fields(code),
                 'registered_municipality': city,
-                'registered_address': f'SYNTHETIC address {number % 100 + 1}, {city}, Bulgaria',
+                'registered_address': f'MOCK address {number % 100 + 1}, {city}, Bulgaria',
                 # This is a fictional amount and currency, not an assumption about live RegiX data.
                 'capital_amount': f'{(number % 1000 + 1) * 100}.00',
                 'capital_currency': 'EUR'}
@@ -55,4 +55,4 @@ class SyntheticSource:
 
 class LiveSource:
     def __init__(self):
-        raise RegistryError('Live RegiX access is not configured. Credentials, the authorised gateway contract and XML field mapping must be verified first. Use --mode synthetic for test data.')
+        raise RegistryError('Live RegiX access is not configured. Credentials, the authorised gateway contract and XML field mapping must be verified first. Use --mode mock for test data.')

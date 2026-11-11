@@ -9,19 +9,19 @@ from pathlib import Path
 
 from .runtime import ROOT, RegistryError, fingerprint, now, read_entities, run_log, save_row, transaction
 from .activity import HIERARCHY_FIELDS, activity_fields
-from .source import DOCUMENTATION, NACE_SOURCE, NACE_VERSION, LiveSource, SyntheticSource
+from .source import DOCUMENTATION, NACE_SOURCE, NACE_VERSION, LiveSource, MockSource
 
 COLUMNS = ('registered_name', 'legal_form', 'economic_activity_code', 'subject_of_activity', 'registered_municipality', 'registered_address', 'capital_amount', 'capital_currency', *HIERARCHY_FIELDS)
 
 
 def run(args, source=None):
-    if args.mode != 'synthetic':
+    if args.mode != 'mock':
         LiveSource()
     database = args.database.resolve()
     details = {'input_database': str(args.umis_db.resolve()), 'source_documentation': DOCUMENTATION,
                'activity_classification': NACE_VERSION, 'activity_source': NACE_SOURCE,
-               'activity_assignment': 'synthetic; subject_of_activity uses the official English section; full hierarchy retained',
-               'field_sources': 'UMIS name, municipality and address when populated; official NACE hierarchy with synthetic entity assignments; remaining profile values synthetic'}
+               'activity_assignment': 'mock; subject_of_activity uses the official English section; full hierarchy retained',
+               'field_sources': 'UMIS name, municipality and address when populated; official NACE hierarchy with mock entity assignments; remaining profile values mock'}
     with run_log(database, 'commercial_registry', details) as (manifest, log):
         entities = read_entities(args.umis_db)
         manifest['input_sha256'] = fingerprint(args.umis_db)
@@ -30,7 +30,7 @@ def run(args, source=None):
             umis_details = {row[0]: row[1:] for row in input_db.execute(
                 'SELECT entity_id, entity_name, entity_municipality, entity_address FROM entities')}
         input_db.close()
-        source = source or SyntheticSource()
+        source = source or MockSource()
         counts = Counter()
         with transaction(database, Path(__file__).with_name('schema.sql')) as db:
             for entity_id, identifier, status in entities:
@@ -68,14 +68,14 @@ def run(args, source=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Commercial Registry enrichment (synthetic until RegiX access is configured).')
-    parser.add_argument('--mode', choices=('synthetic', 'live'), required=True)
+    parser = argparse.ArgumentParser(description='Commercial Registry enrichment (mock until RegiX access is configured).')
+    parser.add_argument('--mode', choices=('mock', 'live'), required=True)
     parser.add_argument('--umis-db', type=Path, default=ROOT / 'data/combined.sqlite')
     parser.add_argument('--database', type=Path, default=ROOT / 'data/combined.sqlite')
     args = parser.parse_args(argv)
     try:
         database = run(args)
-        print(f'Commercial profiles ready (UMIS + synthetic fields): {database}')
+        print(f'Commercial profiles ready (UMIS + mock fields): {database}')
         return 0
     except RegistryError as exc:
         print(f'Commercial pipeline failed: {exc}')

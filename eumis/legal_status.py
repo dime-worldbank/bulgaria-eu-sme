@@ -1,4 +1,4 @@
-"""Official beneficiary status from UMIS project exports, never synthetic profiles."""
+"""Official beneficiary status from UMIS project exports, never mock profiles."""
 import re
 from .source import DataError, xml_root
 

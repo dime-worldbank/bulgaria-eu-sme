@@ -116,7 +116,7 @@ or its relationships. Keep funding/firm-size cohort filters separate from the
 official district population. Compare the same districts over the same available
 months and show the latest common observation date.
 
-The entity series currently uses synthetic employment and registered entity
+The entity series currently uses mock employment and registered entity
 locations. The NSI series is official district employment; its reporting geography
 and coverage need to be considered before treating the two populations as directly
 comparable. Use it as context, not evidence that funding caused a change. A

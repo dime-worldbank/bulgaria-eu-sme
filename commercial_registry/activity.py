@@ -36,7 +36,7 @@ def ensure_activity_columns(db):
 
 
 def backfill_activities(db):
-    """Upgrade saved profiles without regenerating synthetic assignments."""
+    """Upgrade saved profiles without regenerating mock assignments."""
     ensure_activity_columns(db)
     fields = ('subject_of_activity', *HIERARCHY_FIELDS)
     for entity, code in db.execute('SELECT entity_id,economic_activity_code FROM commercial_profiles').fetchall():
