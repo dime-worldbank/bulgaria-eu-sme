@@ -114,8 +114,10 @@ Session cookies are not logged.
 | `employment_snapshots` | Monthly employment per eligible organisation (mock). |
 | `district_employment` | NSI employment per district and month (official). |
 
-There are also two views: `entity_projects` (organisation–project links, excluding
-Public entities) and `entity_district_codes` (district join key for each entity).
+There are also three views: `project_participants` (every organisation–project
+link, with its role and scope), `entity_projects` (only the in-scope links; see
+[Who is in scope](#who-is-in-scope)) and `entity_district_codes` (district join key
+for each entity).
 
 ```mermaid
 erDiagram
@@ -162,6 +164,31 @@ status to the wrong entity.
 On each run, any existing employment rows for Public entities are deleted, and
 the `entity_projects` view leaves them out. They remain in `entities`, `projects`,
 `contract_records` and `commercial_profiles`. NSI district figures are unaffected.
+
+### Who is in scope
+
+UMIS lists four kinds of participant: the project beneficiary, partners,
+contractors and subcontractors. It doesn't say whether a contractor receives
+support or only sells a service, so `project_participants` gives each
+organisation–project link a `link_type` based on whose project it is:
+
+| `link_type` | Who | In scope |
+| --- | --- | --- |
+| `recipient` | Beneficiaries and partners, and the contractors and subcontractors of private beneficiaries (they are paid from the grant) | Yes |
+| `public_entity` | Organisations classified Public in UMIS, in any role | No |
+| `intermediary` | Contractors of the financial-instrument project (fund managers and banks selected by FMFIB). Their final recipients aren't published in UMIS. | No |
+| `public_supplier` | Contractors of any other project with a Public beneficiary, e.g. IT, cleaning, telecoms, cars or event services bought by an agency or the managing authority | No |
+
+`entity_projects` keeps only `recipient` links. An organisation that is out of
+scope in one project but a recipient in another stays in scope through the other
+project. Organisations with no recipient link are left out of employment tracking
+and their saved employment rows are deleted, the same as Public entities.
+
+The financial-instrument projects are listed in `FINANCIAL_INSTRUMENT_PROJECTS` in
+[eumis/project_links.py](eumis/project_links.py) (currently
+`BG16RFPR001-1.005-0001`). Check that list when new financial-instrument projects
+appear. In the October 2026 data, 6 intermediaries and 125 public suppliers were
+out of scope; 11 other suppliers stayed in scope through a recipient link.
 
 For reference, the 14 October 2026 update had 6 Public, 5,691 Private and 2,233
 unknown-status entities, one of them flagged as a conflict. These counts will
@@ -223,14 +250,14 @@ fields.
 ## Employment Registry
 
 `employment_registry/` writes mock monthly figures to `employment_snapshots`
-for every non-Public organisation linked to a project as beneficiary, partner,
-contractor or subcontractor.
+for every organisation in `entity_projects`: in-scope beneficiaries, partners,
+contractors and subcontractors (see [Who is in scope](#who-is-in-scope)).
 
 ### Monthly history
 
 There is one row per organisation per completed month (`entity_id`, `as_of_date`),
 dated at month end. An organisation's history starts six months before its
-earliest linked project, whatever its role, and no earlier than January 2023. For
+earliest in-scope project, whatever its role, and no earlier than January 2023. For
 example, a project starting on 19 July 2023 gives history from 31 January 2023.
 History continues after the project ends. An organisation in several projects is
 still counted once.
@@ -278,8 +305,12 @@ to be agreed before live access is enabled.
 
 ### Power BI
 
-`entity_projects` gives one row per organisation–project pair across all roles,
-excluding Public entities. Import it as a bridge table:
+`entity_projects` gives one row per in-scope organisation–project pair across all
+roles, excluding Public entities, intermediaries and public suppliers. Each row says which roles the organisation has in that
+project: `is_beneficiary`, `is_partner`, `is_contractor` and `is_subcontractor`
+(1 or 0), and a `roles` label such as `Beneficiary, Contractor`. An organisation
+with two roles in one project still has one row, so the flags can be used as
+slicers without double counting. Import it as a bridge table:
 
 - `projects[project_id]` → `entity_projects[project_id]`: one-to-many, single
   direction.

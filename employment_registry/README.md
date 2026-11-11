@@ -12,6 +12,8 @@ Create it with the first full run: `python3 run_pipeline.py`.
 The official `entities.company_legal_status` field is imported from UMIS
 beneficiary exports. `Public` entities are excluded from employment processing,
 from retained employment history, and from `entity_projects` in every role.
+Intermediaries and public suppliers with no recipient link are excluded in the same
+way; see "Who is in scope" in the main README.
 Their source entities, projects and commercial profiles remain in the database.
 `Private` and NULL (unknown) remain eligible; status is not assumed for partners
 or suppliers absent from beneficiary classifications. Conflicting Public/Private
@@ -25,7 +27,7 @@ filter. Counts based on `entity_projects` already use the filtered population.
 ## Monthly observation window
 
 Each eligible entity's history starts at the month-end six calendar months before its
-earliest linked `projects.initial_date`. Links include beneficiaries, partners,
+earliest in-scope linked `projects.initial_date`. Links include beneficiaries, partners,
 contractors and subcontractors. For example, 19 July 2023 starts at 31 January
 2023; 13 February 2024 starts at 31 August 2023. January 2023 is the earliest
 month available. Several roles or projects do not duplicate an entity's snapshots.
@@ -54,10 +56,16 @@ both back.
 
 ## Project links for analysis
 
-The pipeline also creates the SQLite view `entity_projects`, with two columns:
-`entity_id` and `project_id`. Each pair appears once, even if the entity has several
-contracts or roles in the project. Confirmed Public entities are omitted in all
-roles; Private and unknown-status entities remain. The view reads the existing
+The pipeline reads the SQLite view `entity_projects`, keyed by `entity_id`
+and `project_id`. The view is defined in `eumis/project_links.py` and created by
+`shared_database`; if it's missing, run `python3 -m shared_database`. Each pair appears once, even if the entity has several
+contracts or roles in the project. The role columns show how the entity takes
+part: `is_beneficiary`, `is_partner`, `is_contractor` and `is_subcontractor` are
+1 or 0, and `roles` lists them in that order (for example `Beneficiary, Contractor`).
+Roles come from the project beneficiary, the project partner list, the contract
+holder and the contract's subcontractor list. Only `recipient` links from
+`project_participants` are included: Public entities, intermediaries and public
+suppliers are omitted. Private and unknown-status entities remain. The view reads the existing
 UMIS tables; it does not add a stored table or duplicate data. It updates automatically when those
 tables change.
 

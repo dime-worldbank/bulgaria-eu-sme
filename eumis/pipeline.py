@@ -22,6 +22,7 @@ from pathlib import Path
 
 from . import __version__
 from .legal_status import entity_statuses
+from .project_links import create_views
 from .priorities import BASE, PROGRAMME_ID, PROGRAMME_NAME, PROJECT_ID, fetch_priorities, validate_mapping
 from .source import Client, DataError, archive, dumps, parse_data, read_file, utc_now
 
@@ -190,6 +191,8 @@ def build_database(data: dict, mapping: dict, path: Path, require_priorities=Fal
                            date(row.get("initialDate")), date(row.get("endDate")), text(row.get("description"), "description"), money(row.get("amount")),
                            nested(row.get("subcontractEntities"), "subcontractEntities"))
             con.executemany("INSERT INTO contract_records VALUES (?,?,?,?,?,?,?,?,?,?,?)", contract_rows())
+            # Participant roles and scope are views over the tables above.
+            create_views(con)
         # Check the saved relationships, database integrity and final row counts.
         if con.execute("PRAGMA foreign_key_check").fetchall():
             raise DataError("SQLite foreign-key validation failed")

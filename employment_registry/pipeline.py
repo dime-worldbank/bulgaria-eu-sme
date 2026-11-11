@@ -8,7 +8,6 @@ from collections import Counter
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from .project_links import PROJECT_LINKS_SQL
 from .runtime import ROOT, RegistryError, fingerprint, now, read_entities, run_log, save_row, transaction
 from .source import DOCUMENTATION, LiveSource, MockSource
 from .transform import METRICS, aggregate, apply_privacy
@@ -49,8 +48,10 @@ def observation_starts(path):
     first_projects = {}
     db = sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)
     try:
-        for entity_id, value in db.execute(f"""
-                WITH entity_projects AS ({PROJECT_LINKS_SQL})
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='view' AND name='entity_projects'").fetchone():
+            raise RegistryError('The input has no entity_projects view. Run python3 -m shared_database to add it.')
+        # entity_projects holds only in-scope recipient links, as defined with the UMIS data.
+        for entity_id, value in db.execute("""
                 SELECT link.entity_id, project.initial_date
                 FROM entity_projects AS link
                 JOIN projects AS project ON project.project_id = link.project_id
@@ -89,12 +90,25 @@ def run(args, source=None):
     with run_log(database, 'employment_registry', details) as (manifest, log):
         entities = read_entities(args.umis_db)
         with sqlite3.connect(args.umis_db.resolve().as_uri() + '?mode=ro', uri=True) as classification:
-            public = {r[0] for r in classification.execute("SELECT entity_id FROM entities WHERE company_legal_status='Public'")}
+            views = {r[0] for r in classification.execute("SELECT name FROM sqlite_master WHERE type='view'")}
+            if not {'entity_projects', 'project_participants'} <= views:
+                raise RegistryError('The input has no participant views. Run python3 -m shared_database to add them.')
+            public ={r[0] for r in classification.execute("SELECT entity_id FROM entities WHERE company_legal_status='Public'")}
             unknown = classification.execute('SELECT COUNT(*) FROM entities WHERE company_legal_status IS NULL').fetchone()[0]
+            # Intermediaries and public suppliers are out of scope, like Public entities,
+            # unless the same organisation is also a recipient in another project.
+            out_of_scope = dict(classification.execute("""
+                SELECT entity_id, group_concat(DISTINCT link_type) FROM project_participants
+                WHERE link_type IN ('intermediary', 'public_supplier')
+                  AND entity_id NOT IN (SELECT entity_id FROM entity_projects)
+                GROUP BY entity_id""").fetchall())
+            manifest['entity_project_links'] = classification.execute('SELECT count(*) FROM entity_projects').fetchone()[0]
         manifest['excluded_public_entities'] = len(public)
+        manifest['excluded_out_of_scope_entities'] = dict(Counter(out_of_scope.values()))
         manifest['unknown_legal_status_entities_retained'] = unknown
-        manifest['population_rule'] = 'Exclude only official UMIS Public entities; retain Private and unknown status.'
-        entities = [entity for entity in entities if entity[0] not in public]
+        manifest['population_rule'] = ('Exclude official UMIS Public entities, and intermediaries and public suppliers '
+                                       'with no recipient link; retain Private and unknown status.')
+        entities = [entity for entity in entities if entity[0] not in public and entity[0] not in out_of_scope]
         starts = observation_starts(args.umis_db)
         entity_ids = {entity_id for entity_id, _, _ in entities}
         if not starts.keys() <= entity_ids:
@@ -123,14 +137,10 @@ def run(args, source=None):
         manifest['source_entities'] = len(entities)
         entities = [entity for entity in entities if entity[0] in starts]
         manifest['tracked_entities'] = len(entities)
-        manifest['observation_rule'] = 'Six calendar months before the earliest linked project across all roles, no earlier than January 2023; continue after project end and retain saved windows for former participants.'
+        manifest['observation_rule'] = 'Six calendar months before the earliest in-scope linked project across all roles, no earlier than January 2023; continue after project end and retain saved windows for former participants.'
         source = source or MockSource(2023)
         totals = Counter()
         with transaction(database, Path(__file__).with_name('schema.sql')) as db:
-            # Power BI can read this view without expanding the stored five-table model.
-            db.execute('DROP VIEW IF EXISTS entity_projects')
-            db.execute(f'CREATE VIEW entity_projects AS {PROJECT_LINKS_SQL}')
-            manifest['entity_project_links'] = db.execute('SELECT count(*) FROM entity_projects').fetchone()[0]
             # Remove rows before the observation window in the same transaction as new rows.
             # Even a single-month run enforces the observation window across saved history.
             db.execute('CREATE TEMP TABLE observation_windows (entity_id TEXT PRIMARY KEY, starts_on TEXT NOT NULL)')

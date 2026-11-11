@@ -7,6 +7,8 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from eumis.project_links import create_views
+
 ROOT = Path(__file__).resolve().parent.parent
 APPLICATION_ID = 1163218259
 UMIS_TABLES = ('entities', 'projects', 'contract_records')
@@ -129,6 +131,8 @@ def refresh(source, output, commercial=None, employment=None):
             db.executemany(f'INSERT INTO {table} VALUES ({marks})', rows)
         for (sql,) in incoming.execute("SELECT sql FROM sqlite_master WHERE type='index' AND sql IS NOT NULL"):
             db.execute(sql.replace('CREATE INDEX ', 'CREATE INDEX IF NOT EXISTS ', 1))
+        # Roles and scope are defined with the UMIS data, then rebuilt over the refreshed tables.
+        create_views(db)
         imported = {}
         for table, path in (('commercial_profiles', commercial), ('employment_snapshots', employment)):
             create_registry(db, table)
@@ -161,6 +165,7 @@ def upgrade(output):
             raise ValueError('The output is not a shared pipeline database.')
         for table in REGISTRIES:
             create_registry(db, table)
+        create_views(db)
         if db.execute('PRAGMA foreign_key_check').fetchone() or db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
             raise ValueError('Shared database validation failed.')
         counts = {table: db.execute(f'SELECT count(*) FROM {table}').fetchone()[0]
